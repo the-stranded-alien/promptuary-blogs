@@ -1,178 +1,95 @@
 import { Link } from 'react-router-dom';
-import {
-  type Post,
-  CATEGORY_COLORS,
-  ACCENT_HOVER_TEXT,
-  ACCENT_TEXT,
-  ACCENT_FEATURED_STYLES,
-} from '../data/posts';
+import { TOPIC_BY_ID, fmtDate, type PostMeta } from '../data/posts';
+import Cover from './Cover';
 
-function ExternalIcon() {
+type H = 'h2' | 'h3';
+
+export function TopicChip({ post, link = false }: { post: Pick<PostMeta, 'topic'>; link?: boolean }) {
+  const t = TOPIC_BY_ID[post.topic];
+  const cls = `chip f-${t.facet}`;
+  return link ? <Link to={`/topic/${t.id}`} className={cls}>{t.label}</Link> : <span className={cls}>{t.label}</span>;
+}
+
+function Meta({ post, className = '' }: { post: PostMeta; className?: string }) {
   return (
-    <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round"
-        d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-    </svg>
+    <p className={`meta flex items-center gap-2 ${className}`}>
+      <time dateTime={post.date}>{fmtDate(post.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{post.readingTime} min read</span>
+    </p>
   );
 }
 
-function ClockIcon() {
+/** The week's lead: large cover, big headline. */
+export function LeadStory({ post, as: Tag = 'h2' }: { post: PostMeta; as?: H }) {
   return (
-    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <circle cx={12} cy={12} r={9} />
-      <path strokeLinecap="round" d="M12 7v5l3 3" />
-    </svg>
-  );
-}
-
-interface PostCardProps { post: Post; featured?: boolean; }
-
-export default function PostCard({ post, featured = false }: PostCardProps) {
-  const date = new Date(post.publishedAt);
-  const formattedDate = date.toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: 'numeric',
-  });
-  const shortDate = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-
-  const accentHoverText = ACCENT_HOVER_TEXT[post.accentColor];
-  const accentText      = ACCENT_TEXT[post.accentColor];
-  const isWip = post.status === 'in-progress';
-
-  /* ── Featured card ──────────────────────────────────────────── */
-  if (featured) {
-    const { bg, border, hoverBorder } = ACCENT_FEATURED_STYLES[post.accentColor];
-
-    const inner = (
-      <>
-        {/* Top accent stripe */}
-        <div className={`h-[5px] w-full ${accentText} bg-current`} />
-
-        <div className="px-7 sm:px-9 pt-7 pb-8">
-          {/* Meta row */}
-          <div className="flex items-center gap-2 flex-wrap mb-5">
-            <span className={`text-[0.62rem] font-bold uppercase tracking-[0.2em] ${accentText}`}>
-              ◆ Featured
-            </span>
-            <span className="text-parchment-300 dark:text-ink-700 text-xs">|</span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${CATEGORY_COLORS[post.category]}`}>
-              {post.category}
-            </span>
-            {isWip && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                In Progress
-              </span>
-            )}
-          </div>
-
-          {post.series && (
-            <p className="mb-3 text-xs italic font-serif text-ink-400 dark:text-ink-500">
-              {post.series}{post.part !== undefined ? ` · Part ${post.part}` : ''}
-            </p>
-          )}
-
-          <h2 className={`text-2xl sm:text-3xl font-bold font-serif leading-tight mb-4
-                          text-ink-900 dark:text-parchment-100 ${accentHoverText}
-                          transition-colors`}>
-            {post.title}
-          </h2>
-
-          {/* Decorative rule */}
-          <div className={`w-10 h-0.5 mb-5 ${accentText} bg-current opacity-50`} />
-
-          <p className="text-base leading-relaxed line-clamp-3 text-ink-500 dark:text-ink-300 mb-6">
-            {post.excerpt}
-          </p>
-
-          <div className="flex items-center gap-3 text-xs text-ink-400 dark:text-ink-500">
-            <time>{formattedDate}</time>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1">
-              <ClockIcon />{post.readingTime} min read
-            </span>
-            <span className={`ml-auto text-sm font-medium ${accentText} flex items-center gap-1`}>
-              {post.externalUrl ? <>Read article <ExternalIcon /></> : 'Read more →'}
-            </span>
-          </div>
-        </div>
-      </>
-    );
-
-    const cls = `group relative block border ${border} ${hoverBorder} ${bg}
-                 rounded-2xl overflow-hidden transition-all duration-300
-                 shadow-[0_4px_20px_rgba(0,0,0,0.07)]
-                 hover:shadow-[0_12px_40px_rgba(0,0,0,0.14)] hover:-translate-y-1
-                 dark:shadow-none dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.5)]`;
-
-    return post.externalUrl
-      ? <a href={post.externalUrl} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
-      : <Link to={`/blog/${post.slug}`} className={cls}>{inner}</Link>;
-  }
-
-  /* ── Regular card ───────────────────────────────────────────── */
-  const cls = `group relative block overflow-hidden rounded-xl transition-all duration-300
-               bg-parchment-50 dark:bg-ink-900
-               border border-parchment-300 dark:border-ink-800
-               hover:border-parchment-400 dark:hover:border-ink-700/80
-               shadow-[0_2px_8px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.12)]
-               hover:-translate-y-1
-               dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5),inset_0_0_0_1px_rgba(255,255,255,0.04)]`;
-
-  const inner = (
-    <>
-      {/* Top accent stripe */}
-      <div className={`h-[3px] w-full ${accentText} bg-current`} />
-
-      <div className="p-5 pt-4">
-        {/* Top row: category + date */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${CATEGORY_COLORS[post.category]}`}>
-              {post.category}
-            </span>
-            {isWip && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
-                In Progress
-              </span>
-            )}
-          </div>
-          <time className="text-[0.68rem] font-mono text-ink-400 dark:text-ink-600 shrink-0 tabular-nums">
-            {shortDate}
-          </time>
-        </div>
-
-        {post.series && (
-          <p className="text-xs italic font-serif text-ink-400 dark:text-ink-500 mb-1.5">
-            {post.series}{post.part !== undefined ? ` · Part ${post.part}` : ''}
-          </p>
-        )}
-
-        <h3 className={`font-bold font-serif text-[1.05rem] mb-2.5 leading-snug line-clamp-2
-                        transition-colors text-ink-900 dark:text-parchment-100 ${accentHoverText}`}>
-          {post.title}
-        </h3>
-
-        <p className="text-sm leading-relaxed line-clamp-3 text-ink-500 dark:text-ink-400 mb-5">
-          {post.excerpt}
-        </p>
-
-        <div className="flex items-center justify-between border-t border-parchment-200 dark:border-ink-800 pt-3.5">
-          <span className="inline-flex items-center gap-1 text-xs text-ink-400 dark:text-ink-500">
-            <ClockIcon />{post.readingTime} min read
-          </span>
-          {post.externalUrl
-            ? <span className={`flex items-center gap-1 text-xs font-semibold ${accentText}`}>
-                Read article <ExternalIcon />
-              </span>
-            : <span className={`text-xs font-semibold ${accentText} group-hover:underline underline-offset-2`}>
-                Read more →
-              </span>
-          }
-        </div>
+    <Link to={`/blog/${post.slug}`} className="group card lift block overflow-hidden no-underline text-ink-1 h-full">
+      <Cover post={post} label className="aspect-[16/9] w-full" />
+      <div className="p-6 sm:p-8 space-y-3.5">
+        <div className="flex items-center gap-3 flex-wrap"><TopicChip post={post} /><span className="eyebrow">Featured deep dive</span></div>
+        <Tag className="text-[clamp(26px,3.2vw,40px)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+          <span className="title-link">{post.title}</span>
+        </Tag>
+        <p className="text-[17px] leading-relaxed text-ink-2 line-clamp-3">{post.dek}</p>
+        <Meta post={post} />
       </div>
-    </>
+    </Link>
   );
+}
 
-  return post.externalUrl
-    ? <a href={post.externalUrl} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
-    : <Link to={`/blog/${post.slug}`} className={cls}>{inner}</Link>;
+/** Compact item with a thumbnail, for the side stack and rails. */
+export function StackItem({ post, as: Tag = 'h3', index }: { post: PostMeta; as?: H; index?: number }) {
+  return (
+    <Link to={`/blog/${post.slug}`} className="group flex gap-4 items-start no-underline text-ink-1 py-4 first:pt-0 last:pb-0">
+      {index !== undefined && (
+        <span className="text-[28px] font-extrabold leading-none tracking-[-0.04em] text-ink-4 tabular-nums w-8 shrink-0 pt-0.5" aria-hidden="true">
+          {String(index).padStart(2, '0')}
+        </span>
+      )}
+      <div className="flex-1 min-w-0 space-y-1.5">
+        <TopicChip post={post} />
+        <Tag className="text-[16.5px] font-bold leading-snug tracking-[-0.015em]">
+          <span className="title-link">{post.title}</span>
+        </Tag>
+        <p className="meta">{fmtDate(post.date, 'short')} · {post.readingTime} min</p>
+      </div>
+      <Cover post={post} className="w-[92px] h-[68px] rounded-xl shrink-0" />
+    </Link>
+  );
+}
+
+/** Standard card with a cover on top. */
+export function TileCard({ post, as: Tag = 'h3' }: { post: PostMeta; as?: H }) {
+  return (
+    <Link to={`/blog/${post.slug}`} className="group card lift flex flex-col overflow-hidden no-underline text-ink-1 h-full">
+      <Cover post={post} className="aspect-[16/10] w-full" />
+      <div className="p-5 flex flex-col gap-2.5 flex-1">
+        <TopicChip post={post} />
+        <Tag className="text-[19px] font-bold leading-snug tracking-[-0.02em] line-clamp-3">
+          <span className="title-link">{post.title}</span>
+        </Tag>
+        <p className="text-[15px] leading-relaxed text-ink-2 line-clamp-2">{post.dek}</p>
+        <Meta post={post} className="mt-auto pt-2" />
+      </div>
+    </Link>
+  );
+}
+
+/** Archive row: text first, thumbnail on the right. */
+export function RowItem({ post, as: Tag = 'h3' }: { post: PostMeta; as?: H }) {
+  return (
+    <Link to={`/blog/${post.slug}`} className="group grid grid-cols-[1fr_auto] gap-5 sm:gap-8 items-center py-6 no-underline text-ink-1">
+      <div className="min-w-0 space-y-2">
+        <div className="flex items-center gap-3 flex-wrap">
+          <TopicChip post={post} />
+          <span className="meta">{fmtDate(post.date, 'short')} · {post.readingTime} min read</span>
+        </div>
+        <Tag className="text-[20px] sm:text-[22px] font-bold leading-snug tracking-[-0.02em]">
+          <span className="title-link">{post.title}</span>
+        </Tag>
+        <p className="text-[15.5px] leading-relaxed text-ink-2 line-clamp-2 max-w-[68ch]">{post.dek}</p>
+      </div>
+      <Cover post={post} className="w-[112px] h-[84px] sm:w-[176px] sm:h-[116px] rounded-2xl" />
+    </Link>
+  );
 }

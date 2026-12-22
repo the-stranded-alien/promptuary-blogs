@@ -1,5 +1,10 @@
-# Design Systems: The Investment That Keeps Paying Off
-
+---
+title: "Design Systems: The Investment That Keeps Paying Off"
+dek: "Building a design system feels like a big upfront cost. Here's why it's one of the highest ROI investments a product team can make."
+date: 2026-01-28
+topic: essays
+tags: ["design system","ui","component library","product"]
+---
 Every fast-moving product team eventually hits the same wall: inconsistency. Buttons look different on every page. The color palette has twelve shades of blue. Every developer builds their own modal from scratch.
 
 A design system is the solution — and it's one of the best investments a product team can make.

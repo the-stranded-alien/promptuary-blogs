@@ -1,5 +1,10 @@
-# Why I Switched to TypeScript and Never Looked Back
-
+---
+title: "Why I Switched to TypeScript and Never Looked Back"
+dek: "TypeScript has fundamentally changed how I write JavaScript. Here's an honest look at the migration experience and why the trade-offs are worth it."
+date: 2026-02-10
+topic: essays
+tags: ["typescript","javascript","developer experience"]
+---
 I resisted TypeScript for years. "Just adds boilerplate," I'd say. "JavaScript is fine." Reader, I was wrong.
 
 ## The Breaking Point

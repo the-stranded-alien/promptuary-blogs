@@ -1,6 +1,6 @@
-# sahil.blog
+# Promptuary Blog
 
-A personal blog built with React 19, Vite, Tailwind CSS v4, and React Router v7. Deployed to GitHub Pages.
+blogs.promptuary.in · Technical deep dives on LLMs, agents, cloud and software engineering. Built with React 19, Vite, Tailwind CSS v4, and React Router v7. Deployed to GitHub Pages.
 
 ## Stack
 
@@ -18,30 +18,16 @@ npm install
 npm run dev
 ```
 
-## Adding a new blog post
+## Adding a post
 
-Open `src/data/posts.ts` and add a new entry to the `posts` array:
+Posts are technical deep dives, never news. Follow `.claude/skills/promptuary-blog-post/SKILL.md`.
 
-```ts
-{
-  id: '7',
-  title: 'Your Post Title',
-  slug: 'your-post-slug',            // becomes the URL: /blog/your-post-slug
-  excerpt: 'A short summary...',
-  category: 'Engineering',           // Technology | Engineering | Design | Career | Life | Tutorial
-  tags: ['tag1', 'tag2'],
-  publishedAt: '2026-03-01',
-  readingTime: 5,                    // estimated minutes
-  featured: false,                   // show in the featured section on the homepage
-  content: `# Your Post Title
+Create `src/content/posts/<slug>.md` with YAML frontmatter (`title`, `dek`, `date`, `topic`, `tags`, `takeaways`, `sources`, optional `further`), then:
 
-Write your post content here in Markdown.
-
-## Section
-
-Paragraphs, **bold**, *italic*, \`code\`, code blocks, lists, tables — all supported.
-`,
-}
+```bash
+npm run check:posts            # validate every post
+npm run check:posts -- --links # check every cited URL answers
+npm run build                  # also validates posts
 ```
 
 ## Deployment

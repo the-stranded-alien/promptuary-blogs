@@ -1,0 +1,24 @@
+# Promptuary Blog
+
+Technical blog at **blogs.promptuary.in**, part of Promptuary (amber facet). React 19 + Vite 7 + Tailwind v4, static on GitHub Pages. Repo: the-stranded-alien/promptuary-blogs.
+
+## The one rule about content
+
+**Technical posts only, never news.** Every post teaches how something works or how to build, run, debug or secure it. A news event may only be the hook for a technical piece. Before writing or editing any post, load the **`promptuary-blog-post`** skill (`.claude/skills/promptuary-blog-post/SKILL.md`) and follow it: deep research first, verify every citation, then run the checks.
+
+## Layout
+
+- `src/content/posts/<slug>.md`: one file per post, YAML frontmatter (title, dek, date, topic, tags, takeaways, sources, further). Bodies load per page.
+- `plugins/posts.ts`: Vite plugin. `virtual:posts` metadata index; on build writes per-route HTML shells (titles, descriptions, canonical), `rss.xml`, `sitemap.xml`, `robots.txt`.
+- `scripts/posts-lib.mjs` + `scripts/check-posts.mjs`: parsing and validation (`npm run check:posts`, add `-- --links` to check URLs).
+- `src/data/posts.ts`: topics (facet per topic), date helpers, related posts.
+- `src/components/Cover.tsx`: generated cover art per post (topic motif, seeded by slug). No stock images.
+- Pages: Home (`/`), Latest (`/latest`, grouped by week), Topic (`/topic/:id`), Post (`/blog/:slug`), About.
+
+## Brand
+
+Follow the root `../CLAUDE.md` and `../brand/BRAND.md` when working inside the Promptuary folder: tokens only (no hard-coded colours), Inter / JetBrains Mono, IconPark through `src/icons.tsx`, light / sepia / dark plus high contrast, reduced motion respected.
+
+## Checks before calling anything done
+
+`npm run lint`, `npm run build` (also validates posts), and a look in the browser in light and dark at desktop and 390px.

@@ -1,5 +1,10 @@
-# The Future of AI in Software Development
-
+---
+title: "The Future of AI in Software Development"
+dek: "AI coding tools are transforming the developer workflow. I'm exploring what this means for how we design, build, and ship software — and what it means for us as engineers."
+date: 2026-02-26
+topic: essays
+tags: ["ai","developer tools","future","llm"]
+---
 AI coding tools are no longer experimental toys. GitHub Copilot, Cursor, and Claude are in daily use across engineering teams of every size. The question has shifted from "will AI change software development?" to "how fast, and what stays the same?"
 
 I've been using these tools intensively for the past year, and I'm still forming my views. What follows is a work-in-progress — notes and observations I'm refining into something more coherent.

@@ -1,5 +1,10 @@
-# Getting Started with React Query: A Practical Guide
-
+---
+title: "Getting Started with React Query: A Practical Guide"
+dek: "React Query transforms how you manage server state in React apps. This practical guide walks through the core concepts with real examples."
+date: 2026-01-15
+topic: essays
+tags: ["react","react-query","state management","typescript"]
+---
 Managing server state in React used to mean a mess of `useEffect` hooks, loading booleans, and stale data. React Query (now TanStack Query) changed everything.
 
 ## Why React Query?

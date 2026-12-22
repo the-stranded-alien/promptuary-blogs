@@ -1,5 +1,10 @@
-# Five Career Lessons I Wish I Had Learned Earlier
-
+---
+title: "Five Career Lessons I Wish I Had Learned Earlier"
+dek: "A decade into my software engineering career, here are the five lessons that would have accelerated my growth if I'd understood them on day one."
+date: 2025-12-20
+topic: essays
+tags: ["career","growth","engineering","soft skills"]
+---
 Ten years in, I look back at my career and see a few pivotal insights that would have accelerated my trajectory if I'd understood them from the start.
 
 ## 1. Technical Skills Get You In the Room; Soft Skills Keep You There

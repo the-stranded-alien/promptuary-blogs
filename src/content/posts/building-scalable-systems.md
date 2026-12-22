@@ -1,5 +1,10 @@
-# Building Scalable Systems: Lessons from the Trenches
-
+---
+title: "Building Scalable Systems: Lessons from the Trenches"
+dek: "After years of building systems that serve millions of users, here are the most important lessons I've learned about scalability, reliability, and making the right trade-offs."
+date: 2026-02-20
+topic: essays
+tags: ["architecture","scalability","distributed systems"]
+---
 After years of building systems that serve millions of users, I've accumulated a set of hard-won lessons about what actually matters when it comes to scalability.
 
 ## Start with the Problem, Not the Solution

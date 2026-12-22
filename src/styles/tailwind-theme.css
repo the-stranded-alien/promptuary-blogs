@@ -1,0 +1,85 @@
+/* Copied from Promptuary brand/tokens/tailwind-theme.css on 2026-12-12. Re-copy deliberately when the brand changes. */
+/* Tailwind v4 bridge: maps Promptuary tokens to utility classes.
+   Import order in an app's main CSS:
+     @import "./promptuary.css";
+     @import "tailwindcss";
+     @import "./tailwind-theme.css";
+     @custom-variant dark (&:where(.dark, .dark *));
+
+   You then get: bg-app, bg-surface, bg-surface-2, text-ink-1…4, border-line,
+   bg-accent, text-accent-ink, text-on-accent, rounded-card, shadow-card,
+   font-display, and the facet colours (bg-violet, text-teal-ink…), plus the
+   shadcn names (bg-background, text-muted-foreground, bg-primary…) that
+   React Bits, Kokonut UI and Watermelon UI components use. */
+
+@theme inline {
+  --color-app: var(--bg-app);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-light: var(--border-light);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink-1: var(--text-1);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-ink-4: var(--text-4);
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --color-violet: var(--pr-violet);   --color-violet-ink: var(--pr-violet-ink);
+  --color-magenta: var(--pr-magenta); --color-magenta-ink: var(--pr-magenta-ink);
+  --color-coral: var(--pr-coral);     --color-coral-ink: var(--pr-coral-ink);
+  --color-amber: var(--pr-amber);     --color-amber-ink: var(--pr-amber-ink);
+  --color-teal: var(--pr-teal);       --color-teal-ink: var(--pr-teal-ink);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* shadcn names */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-card: var(--radius-md);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-card: var(--shadow-md);
+
+  --ease-out: var(--ease-out);
+  --ease-spring: var(--ease-spring);
+}

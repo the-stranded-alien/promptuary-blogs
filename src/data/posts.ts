@@ -1,182 +1,124 @@
-import postsJson from '../content/posts.json';
+import index from 'virtual:posts';
 
-export type Category =
-  | 'Technology'
-  | 'Engineering'
-  | 'Design'
-  | 'Career'
-  | 'Life'
-  | 'Tutorial';
+export type TopicId = 'ai-models' | 'agents' | 'cloud' | 'engineering' | 'security' | 'essays';
+export type Facet = 'violet' | 'magenta' | 'coral' | 'amber' | 'teal' | 'ink';
 
-export type PostStatus = 'published' | 'draft' | 'in-progress';
-
-export type AccentColor =
-  | 'indigo'
-  | 'violet'
-  | 'pink'
-  | 'amber'
-  | 'emerald'
-  | 'orange'
-  | 'sky';
+export interface SourceLink { title: string; url: string; publisher: string }
 
 export interface PostMeta {
   slug: string;
   title: string;
-  excerpt: string;
-  category: Category;
+  dek: string;
+  date: string;
+  updated?: string;
+  topic: TopicId;
   tags: string[];
-  publishedAt: string;
-  updatedAt?: string;
+  featured: boolean;
+  status: 'published' | 'draft';
+  takeaways: string[];
+  sources: SourceLink[];
+  further: SourceLink[];
+  words: number;
   readingTime: number;
-  featured?: boolean;
-  status: PostStatus;
-  accentColor: AccentColor;
-  series?: string;
-  part?: number;
-  externalUrl?: string;
 }
 
-export interface Post extends PostMeta {
-  content: string;
+export interface Topic {
+  id: TopicId;
+  label: string;
+  short: string;
+  facet: Facet;
+  blurb: string;
 }
 
-export const CATEGORIES: Category[] = [
-  'Technology',
-  'Engineering',
-  'Design',
-  'Career',
-  'Life',
-  'Tutorial',
+export const TOPICS: Topic[] = [
+  { id: 'ai-models', label: 'LLMs & GenAI', short: 'LLMs', facet: 'violet', blurb: 'How models work and how to use them well: reasoning, RAG, fine-tuning, inference and evals.' },
+  { id: 'agents', label: 'Agentic AI', short: 'Agents', facet: 'magenta', blurb: 'Building agents that act: tool use, MCP, multi-agent design, sandboxing and oversight.' },
+  { id: 'cloud', label: 'Cloud & Infra', short: 'Cloud', facet: 'teal', blurb: 'Serving, GPUs, Kubernetes, data platforms and the cost of running it all, plus lessons from outages.' },
+  { id: 'engineering', label: 'Software Engineering', short: 'Engineering', facet: 'coral', blurb: 'Languages, frameworks, tooling and practice: how software gets built now, with code.' },
+  { id: 'security', label: 'Security', short: 'Security', facet: 'amber', blurb: 'Supply chain, prompt injection, cryptography and defending systems that now include AI.' },
+  { id: 'essays', label: 'Essays', short: 'Essays', facet: 'ink', blurb: 'Longer personal pieces on engineering, careers and craft.' },
 ];
 
-export const CATEGORY_COLORS: Record<Category, string> = {
-  Technology:
-    'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  Engineering:
-    'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
-  Design:
-    'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
-  Career:
-    'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  Life: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
-  Tutorial:
-    'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-};
+export const TOPIC_BY_ID = Object.fromEntries(TOPICS.map((t) => [t.id, t])) as Record<TopicId, Topic>;
 
-// Full Tailwind class strings — must be literals so Tailwind detects them at build time
-export const ACCENT_BORDER: Record<AccentColor, string> = {
-  indigo: 'border-l-indigo-500',
-  violet: 'border-l-violet-500',
-  pink: 'border-l-pink-500',
-  amber: 'border-l-amber-500',
-  emerald: 'border-l-emerald-500',
-  orange: 'border-l-orange-500',
-  sky: 'border-l-sky-500',
-};
+/** Every published post, newest first (sorted at build time). */
+export const posts: PostMeta[] = index;
 
-export const ACCENT_HOVER_TEXT: Record<AccentColor, string> = {
-  indigo: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400',
-  violet: 'group-hover:text-violet-600 dark:group-hover:text-violet-400',
-  pink: 'group-hover:text-pink-600 dark:group-hover:text-pink-400',
-  amber: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
-  emerald: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
-  orange: 'group-hover:text-orange-600 dark:group-hover:text-orange-400',
-  sky: 'group-hover:text-sky-600 dark:group-hover:text-sky-400',
-};
-
-export const ACCENT_TEXT: Record<AccentColor, string> = {
-  indigo: 'text-indigo-500 dark:text-indigo-400',
-  violet: 'text-violet-500 dark:text-violet-400',
-  pink: 'text-pink-500 dark:text-pink-400',
-  amber: 'text-amber-500 dark:text-amber-400',
-  emerald: 'text-emerald-500 dark:text-emerald-400',
-  orange: 'text-orange-500 dark:text-orange-400',
-  sky: 'text-sky-500 dark:text-sky-400',
-};
-
-export const ACCENT_FEATURED_STYLES: Record<
-  AccentColor,
-  { bg: string; border: string; hoverBorder: string }
-> = {
-  indigo: {
-    bg: 'bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/30 dark:to-violet-950/30',
-    border: 'border-indigo-100 dark:border-indigo-900/50',
-    hoverBorder: 'hover:border-indigo-300 dark:hover:border-indigo-700',
-  },
-  violet: {
-    bg: 'bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30',
-    border: 'border-violet-100 dark:border-violet-900/50',
-    hoverBorder: 'hover:border-violet-300 dark:hover:border-violet-700',
-  },
-  pink: {
-    bg: 'bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-950/30 dark:to-rose-950/30',
-    border: 'border-pink-100 dark:border-pink-900/50',
-    hoverBorder: 'hover:border-pink-300 dark:hover:border-pink-700',
-  },
-  amber: {
-    bg: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
-    border: 'border-amber-100 dark:border-amber-900/50',
-    hoverBorder: 'hover:border-amber-300 dark:hover:border-amber-700',
-  },
-  emerald: {
-    bg: 'bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30',
-    border: 'border-emerald-100 dark:border-emerald-900/50',
-    hoverBorder: 'hover:border-emerald-300 dark:hover:border-emerald-700',
-  },
-  orange: {
-    bg: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
-    border: 'border-orange-100 dark:border-orange-900/50',
-    hoverBorder: 'hover:border-orange-300 dark:hover:border-orange-700',
-  },
-  sky: {
-    bg: 'bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30',
-    border: 'border-sky-100 dark:border-sky-900/50',
-    hoverBorder: 'hover:border-sky-300 dark:hover:border-sky-700',
-  },
-};
-
-// Load markdown files eagerly via Vite's import.meta.glob
-const markdownFiles = import.meta.glob('../content/posts/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
-// Build Post objects: merge JSON metadata + loaded markdown content
-export const posts: Post[] = (postsJson.posts as PostMeta[]).map((meta) => {
-  const key = `../content/posts/${meta.slug}.md`;
-  const content = markdownFiles[key] ?? '';
-  return { ...meta, content };
-});
-
-// Only expose non-draft posts publicly
-export function getVisiblePosts(): Post[] {
-  return posts.filter((p) => p.status !== 'draft');
+export function getPost(slug: string) {
+  return posts.find((p) => p.slug === slug);
 }
 
-export function getPostBySlug(slug: string): Post | undefined {
-  return posts.find((p) => p.slug === slug && p.status !== 'draft');
+export function postsInTopic(topic: TopicId) {
+  return posts.filter((p) => p.topic === topic);
 }
 
-export function getPostsByCategory(category: Category): Post[] {
-  return getVisiblePosts().filter((p) => p.category === category);
+/* ── Bodies load on demand, one chunk per post ─────────────────── */
+const bodies = import.meta.glob('../content/posts/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+
+export async function loadBody(slug: string): Promise<string> {
+  const load = bodies[`../content/posts/${slug}.md`];
+  if (!load) throw new Error(`No post body for ${slug}`);
+  const raw = await load();
+  return raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
 }
 
-export function getFeaturedPosts(): Post[] {
-  return posts.filter((p) => p.featured && p.status === 'published');
+/* ── Dates ─────────────────────────────────────────────────────── */
+const parse = (d: string) => new Date(d + 'T12:00:00');
+
+export function fmtDate(d: string, style: 'long' | 'short' | 'day' = 'long') {
+  const date = parse(d);
+  if (style === 'short') return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (style === 'day') return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export function getRecentPosts(count = 4): Post[] {
-  return getVisiblePosts()
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    )
-    .slice(0, count);
+/** Monday of the post's week, as YYYY-MM-DD. */
+export function weekOf(d: string) {
+  const date = parse(d);
+  const day = (date.getDay() + 6) % 7; // Monday = 0
+  date.setDate(date.getDate() - day);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
 }
 
-export function getSeriesPosts(series: string): Post[] {
-  return getVisiblePosts()
-    .filter((p) => p.series === series)
-    .sort((a, b) => (a.part ?? 0) - (b.part ?? 0));
+export function weekLabel(monday: string) {
+  const start = parse(monday);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const sameMonth = start.getMonth() === end.getMonth();
+  const a = start.toLocaleDateString('en-GB', { day: 'numeric', month: sameMonth ? undefined : 'short' });
+  const b = end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${a} – ${b}`;
+}
+
+export function groupByWeek(list: PostMeta[]) {
+  const groups: { week: string; posts: PostMeta[] }[] = [];
+  for (const p of list) {
+    const w = weekOf(p.date);
+    const last = groups[groups.length - 1];
+    if (last && last.week === w) last.posts.push(p);
+    else groups.push({ week: w, posts: [p] });
+  }
+  return groups;
+}
+
+/** Tags used most across the latest posts: the "trending" strip. */
+export function trendingTags(limit = 10, window = 30) {
+  const counts = new Map<string, number>();
+  for (const p of posts.slice(0, window)) for (const t of p.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([t]) => t);
+}
+
+export function related(post: PostMeta, n = 3) {
+  const score = (p: PostMeta) =>
+    p.tags.filter((t) => post.tags.includes(t)).length * 2 + (p.topic === post.topic ? 1 : 0);
+  return posts
+    .filter((p) => p.slug !== post.slug)
+    .map((p) => ({ p, s: score(p) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || (a.p.date < b.p.date ? 1 : -1))
+    .slice(0, n)
+    .map((x) => x.p);
 }

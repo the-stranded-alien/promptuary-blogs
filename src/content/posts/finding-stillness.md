@@ -1,5 +1,10 @@
-# Finding Stillness in a World That Rewards Busyness
-
+---
+title: "Finding Stillness in a World That Rewards Busyness"
+dek: "We live in a culture that celebrates busyness. Here's what I've learned about the counterintuitive practice of doing less to achieve more."
+date: 2025-12-05
+topic: essays
+tags: ["mindfulness","productivity","wellbeing","focus"]
+---
 We wear our busyness like a badge of honor. "I'm slammed," we say with a mixture of stress and pride. Full calendars feel productive. Empty time feels wasted.
 
 But I've come to believe this is exactly backwards.

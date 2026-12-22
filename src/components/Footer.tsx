@@ -1,84 +1,69 @@
 import { Link } from 'react-router-dom';
+import { TOPICS } from '../data/posts';
+import { Github, Globe, Linkedin, Rss } from '../icons';
+
+const ELSEWHERE = [
+  { href: 'https://portfolio.guptasahil.in', label: 'Portfolio', icon: <Globe size={16} /> },
+  { href: 'https://github.com/the-stranded-alien', label: 'GitHub', icon: <Github size={16} /> },
+  { href: 'https://www.linkedin.com/in/sahilgupta1611', label: 'LinkedIn', icon: <Linkedin size={16} /> },
+];
+
+const FAMILY = [
+  { href: 'https://promptuary.in', label: 'Promptuary', c: 'var(--pr-violet)' },
+  { href: 'https://facet.promptuary.in', label: 'Facet', c: 'var(--pr-amber)' },
+  { href: 'https://markdown.promptuary.in', label: 'Markdown', c: 'var(--pr-violet)' },
+  { href: 'https://draw.promptuary.in', label: 'Draw', c: 'var(--pr-magenta)' },
+];
+
+const linkCls = 'inline-flex items-center gap-2 text-[14.5px] text-ink-2 no-underline hover:text-ink-1 hover:underline underline-offset-4';
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-
-  const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/blog', label: 'Blog' },
-    { to: '/about', label: 'About' },
-  ];
-
   return (
-    <footer className="mt-auto relative">
-      {/* Gold gradient rule — fades in from both edges */}
-      <div className="h-px" style={{
-        background: 'linear-gradient(to right, transparent 0%, #C4A04A 20%, #D4B460 50%, #C4A04A 80%, transparent 100%)'
-      }} />
-
-      {/* Footer body — slightly different bg for depth */}
-      <div className="bg-parchment-100/70 dark:bg-ink-900/60 backdrop-blur-sm">
-        <div className="w-[80%] mx-auto pt-12 pb-10 space-y-10">
-
-          {/* Editorial tagline */}
-          <div className="text-center space-y-4">
-            <p className="font-serif italic text-lg sm:text-xl text-ink-500 dark:text-ink-400 leading-relaxed">
-              "Thinking out loud, one page at a time."
-            </p>
-            <div className="flex items-center justify-center gap-4">
-              <span className="h-px w-14 bg-parchment-300 dark:bg-ink-700" />
-              <span className="text-[#C4A04A] text-sm select-none animate-float">✦</span>
-              <span className="h-px w-14 bg-parchment-300 dark:bg-ink-700" />
+    <footer className="mt-24 border-t border-line bg-surface">
+      <div className="h-1 bg-[var(--pr-prism)]" aria-hidden="true" />
+      <div className="shell pt-12 pb-9 space-y-10">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="max-w-sm space-y-4">
+            <div className="flex items-center gap-2.5">
+              <img src="/favicon.svg" width={30} height={30} alt="" />
+              <span className="text-lg tracking-[-0.03em]"><b className="font-bold">Promptuary</b> <span className="font-medium text-ink-3">Blog</span></span>
             </div>
+            <p className="text-ink-2 leading-relaxed">Technical deep dives on LLMs, agents, cloud and software engineering, with code you can run and every source linked.</p>
+            <a href="/rss.xml" className="btn btn-sm"><Rss size={16} /> RSS feed</a>
           </div>
-
-          {/* Nav links — centred */}
-          <nav className="flex flex-wrap items-center justify-center gap-8">
-            {navLinks.map(({ to, label }) => (
-              <Link key={to} to={to}
-                className="text-xs font-semibold uppercase tracking-[0.18em]
-                           text-ink-400 dark:text-ink-500
-                           hover:text-ink-900 dark:hover:text-ink-100
-                           transition-colors">
-                {label}
-              </Link>
+          <FooterCol title="Topics">
+            {TOPICS.map((t) => <li key={t.id}><Link to={`/topic/${t.id}`} className={linkCls}>{t.label}</Link></li>)}
+          </FooterCol>
+          <FooterCol title="Elsewhere">
+            {ELSEWHERE.map(({ href, label, icon }) => (
+              <li key={href}><a href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>{icon}{label}<span className="sr-only"> (opens in a new tab)</span></a></li>
             ))}
-            <a href="https://portfolio.guptasahil.in" target="_blank" rel="noopener noreferrer"
-              className="text-xs font-semibold uppercase tracking-[0.18em]
-                         text-ink-400 dark:text-ink-500
-                         hover:text-ink-900 dark:hover:text-ink-100
-                         transition-colors">
-              Portfolio
-            </a>
-            <a href="https://github.com/the-stranded-alien" target="_blank" rel="noopener noreferrer"
-              className="text-xs font-semibold uppercase tracking-[0.18em]
-                         text-ink-400 dark:text-ink-500
-                         hover:text-ink-900 dark:hover:text-ink-100
-                         transition-colors">
-              GitHub
-            </a>
-            <a href="https://www.linkedin.com/in/sahilgupta1611" target="_blank" rel="noopener noreferrer"
-              className="text-xs font-semibold uppercase tracking-[0.18em]
-                         text-ink-400 dark:text-ink-500
-                         hover:text-ink-900 dark:hover:text-ink-100
-                         transition-colors">
-              LinkedIn
-            </a>
-          </nav>
-
-          {/* Bottom rule + copyright */}
-          <div className="pt-6 border-t border-parchment-200 dark:border-ink-800
-                          flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-[0.68rem] font-mono text-ink-400 dark:text-ink-600 tracking-wide">
-              © {year} Sahil Gupta · All rights reserved
-            </p>
-            <p className="text-[0.68rem] font-mono text-ink-400 dark:text-ink-600 tracking-wide">
-              Vol. I · Est. {year}
-            </p>
-          </div>
-
+          </FooterCol>
+          <FooterCol title="Promptuary">
+            {FAMILY.map(({ href, label, c }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener" className={linkCls}>
+                  <span className="w-2 h-2 rounded-full" style={{ background: c }} aria-hidden="true" />
+                  {label}<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </FooterCol>
+        </div>
+        <div className="pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 meta">
+          <p>© {new Date().getFullYear()} Sahil Gupta. Posts link their sources; quotes belong to their authors.</p>
+          <p>Part of <a href="https://promptuary.in" target="_blank" rel="noopener" className="font-semibold text-ink-1">Promptuary<span className="sr-only"> (opens in a new tab)</span></a></p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-3">
+      <h2 className="eyebrow">{title}</h2>
+      <ul className="list-none p-0 m-0 space-y-2">{children}</ul>
+    </div>
   );
 }
