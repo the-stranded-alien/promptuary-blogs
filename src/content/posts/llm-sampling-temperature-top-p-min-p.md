@@ -68,7 +68,7 @@ Holtzman et al.'s fix is **nucleus sampling**: keep the **smallest set of tokens
 
 ## Putting the knobs together
 
-Implementations usually apply these as a pipeline over the logits: temperature scaling and truncation filters (top-k, top-p, min-p), then sampling from what's left. Since the knobs interact, a common recommendation from API providers is to adjust **temperature or top-p, not both**, so you know which change caused which effect.
+Implementations usually apply these as a pipeline over the logits: temperature scaling and truncation filters (top-k, top-p, min-p), then sampling from what's left. Because the knobs interact, it's easiest to adjust **one at a time** (usually temperature or top-p, not both), so you know which change caused which effect.
 
 ## Choosing settings by task
 
