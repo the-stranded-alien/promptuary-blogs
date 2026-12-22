@@ -85,7 +85,6 @@ The papers are candid about what SAEs don't yet do:
 - **Debugging and auditing:** features give a vocabulary for "what was the model representing when it did that?", useful for investigating jailbreaks, biases or unexpected behavior.
 - **Monitoring:** features tied to concepts like deception or unsafe code are candidates for runtime monitors, with the caveat that existence doesn't mean reliable detection.
 - **Steering:** clamping features is a precise intervention, but the same research shows it can also bypass safeguards, so it's a tool that cuts both ways.
-- **Tooling exists:** open-source SAE libraries and published dictionaries for open-weight models make this approachable for research teams.
 
 ## In short
 
