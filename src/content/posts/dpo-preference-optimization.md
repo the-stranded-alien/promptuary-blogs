@@ -13,7 +13,7 @@ sources:
     publisher: arXiv (Ouyang et al., 2022)
     url: https://arxiv.org/abs/2203.02155
   - title: "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
-    publisher: NeurIPS 2023 (Rafailov et al.)
+    publisher: arXiv (Rafailov et al., 2023)
     url: https://arxiv.org/abs/2305.18290
   - title: "DPO Trainer"
     publisher: Hugging Face TRL documentation
