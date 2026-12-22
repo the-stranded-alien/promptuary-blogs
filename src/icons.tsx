@@ -43,6 +43,23 @@ import {
   ArrowUp as ParkArrowUp,
   Command as ParkCommand,
   Shield as ParkShield,
+  SettingTwo as ParkSettings,
+  Platte as ParkPalette,
+  Translate as ParkTranslate,
+  VolumeNotice as ParkVolume,
+  PlayOne as ParkPlay,
+  PauseOne as ParkPause,
+  History as ParkHistory,
+  Refresh as ParkRefresh,
+  TextStyle as ParkText,
+  Contrast as ParkContrast,
+  DeleteOne as ParkDelete,
+  Download as ParkDownload,
+  Bookmark as ParkBookmark,
+  Lock as ParkLock,
+  AutoWidth as ParkWidth,
+  Eyes as ParkEye,
+  Computer as ParkDevice,
 } from '@icon-park/react';
 
 const SLOTS = ['#0a0b01', '#0a0b02', '#0a0b03', '#0a0b04']; // outer stroke, outer fill, inner stroke, inner fill
@@ -113,3 +130,20 @@ export const Sparkles = make(ParkMagic, 'Sparkles');
 export const ArrowUp = make(ParkArrowUp, 'ArrowUp');
 export const Command = make(ParkCommand, 'Command');
 export const Shield = make(ParkShield, 'Shield');
+export const Settings = make(ParkSettings, 'Settings');
+export const Palette = make(ParkPalette, 'Palette');
+export const Translate = make(ParkTranslate, 'Translate');
+export const Volume = make(ParkVolume, 'Volume');
+export const Play = make(ParkPlay, 'Play');
+export const Pause = make(ParkPause, 'Pause');
+export const History = make(ParkHistory, 'History');
+export const Refresh = make(ParkRefresh, 'Refresh');
+export const TextStyle = make(ParkText, 'TextStyle');
+export const Contrast = make(ParkContrast, 'Contrast');
+export const Trash = make(ParkDelete, 'Trash');
+export const Download = make(ParkDownload, 'Download');
+export const Bookmark = make(ParkBookmark, 'Bookmark');
+export const Lock = make(ParkLock, 'Lock');
+export const Width = make(ParkWidth, 'Width');
+export const Eye = make(ParkEye, 'Eye');
+export const Device = make(ParkDevice, 'Device');

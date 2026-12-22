@@ -8,7 +8,11 @@ import { TileCard, TopicChip } from '../components/PostCard';
 import Cover from '../components/Cover';
 import { Avatar } from '../components/ui';
 import { codeTheme } from '../styles/codeTheme';
-import { ArrowLeft, ArrowRight, Check, Copy, External, FontSize, Link as LinkIcon, List, Sparkles } from '../icons';
+import ReaderTools from '../components/ReaderTools';
+import { useSettings } from '../context/ThemeContext';
+import { recordProgress } from '../lib/library';
+import { LANGUAGES } from '../lib/onDevice';
+import { ArrowLeft, ArrowRight, Check, Copy, External, FontSize, List, Sparkles, Translate } from '../icons';
 
 /* ── Helpers ─────────────────────────────────────────────────── */
 const slugify = (s: string) => s.toLowerCase().replace(/[`*_~[\]()]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -23,22 +27,24 @@ function useToc(md: string) {
   })), [md]);
 }
 
-const SIZES = ['1rem', '1.125rem', '1.25rem'];
-const SIZE_KEY = 'promptuary-blog:text-size';
 
 /* ── Reading progress (the page's one prism moment) ───────────── */
-function ReadingProgress() {
+function ReadingProgress({ slug, remember }: { slug: string; remember: boolean }) {
   const [pct, setPct] = useState(0);
   useEffect(() => {
+    let last = 0;
     const update = () => {
       const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
       const s = scrollHeight - clientHeight;
-      setPct(s > 0 ? Math.min(100, (scrollTop / s) * 100) : 0);
+      const p = s > 0 ? Math.min(100, (scrollTop / s) * 100) : 0;
+      setPct(p);
+      if (remember && Math.abs(p - last) >= 5) { last = p; recordProgress(slug, p); }
     };
+    if (remember) recordProgress(slug, 0);
     window.addEventListener('scroll', update, { passive: true });
     update();
     return () => window.removeEventListener('scroll', update);
-  }, []);
+  }, [slug, remember]);
   return (
     <div className="fixed top-0 left-0 right-0 h-[3px] z-[60]" aria-hidden="true">
       <div className="h-full bg-[var(--pr-prism)]" style={{ width: `${pct}%` }} />
@@ -100,13 +106,12 @@ export default function Post() {
   const post = slug ? getPost(slug) : undefined;
   const [body, setBody] = useState<{ slug: string; md: string } | null>(null);
   const [failedSlug, setFailedSlug] = useState<string | null>(null);
-  const [size, setSize] = useState(() => {
-    const v = Number(localStorage.getItem(SIZE_KEY));
-    return Number.isInteger(v) && v >= 0 && v < SIZES.length ? v : 1;
-  });
-  const [copied, setCopied] = useState(false);
+  const { settings, set } = useSettings();
+  const [translated, setTranslated] = useState<{ slug: string; lang: string; md: string } | null>(null);
   const md = body && body.slug === slug ? body.md : '';
-  const toc = useToc(md);
+  const tr = translated && translated.slug === slug ? translated : null;
+  const shown = tr?.md ?? md;
+  const toc = useToc(shown);
   const failed = failedSlug === slug;
 
   useEffect(() => {
@@ -125,18 +130,16 @@ export default function Post() {
   const older: PostMeta | undefined = posts[idx + 1];
   const more = related(post, 3);
 
-  const pickSize = (i: number) => { setSize(i); try { localStorage.setItem(SIZE_KEY, String(i)); } catch { /* private mode */ } };
-  const copyLink = () => { void navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2000); };
 
   const heading = (Tag: 'h2' | 'h3') => ({ children }: { children?: ReactNode }) => <Tag id={slugify(textOf(children))}>{children}</Tag>;
 
   return (
     <article className={`f-${t.facet}`}>
-      <ReadingProgress />
+      <ReadingProgress slug={post.slug} remember={settings.rememberHistory} />
 
       {/* ── Hero ── */}
-      <header className="aurora border-b border-line">
-        <div className="shell pt-8 pb-10 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+      <header className="aurora hero border-b border-line">
+        <div className={`shell pt-8 pb-10 grid gap-10 ${settings.showCovers ? 'lg:grid-cols-[1.25fr_1fr]' : ''} lg:items-center`}>
           <div className="space-y-5">
             <nav aria-label="Breadcrumb">
               <ol className="list-none m-0 p-0 flex items-center gap-2 text-sm text-ink-3">
@@ -160,15 +163,21 @@ export default function Post() {
               </div>
             </div>
           </div>
-          <Cover post={post} label className="aspect-[16/10] w-full rounded-[var(--radius-xl)] shadow-[var(--shadow-lg)]" />
+          {settings.showCovers && <Cover post={post} label className="hero-cover aspect-[16/10] w-full rounded-[var(--radius-xl)]" />}
         </div>
       </header>
 
       {/* ── Body ── */}
       <div className="shell pt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0 max-w-[740px] w-full mx-auto lg:mx-0">
-          {post.takeaways.length > 0 && (
-            <aside aria-label="Key takeaways" className="mb-10 p-6 rounded-[var(--radius-lg)] bg-[var(--c-soft)] border border-[color-mix(in_srgb,var(--c)_30%,transparent)]">
+        <div className={`min-w-0 w-full mx-auto lg:mx-0 col-${settings.width}`}>
+          <ReaderTools slug={post.slug} title={post.title} md={md} translated={tr} onTranslated={(t) => setTranslated(t && { slug: post.slug, ...t })} />
+          {tr && (
+            <p className="mb-8 flex items-center gap-2 text-[14px] text-ink-2 [--ip-mc-fill:var(--c)]" role="status">
+              <Translate size={16} /> Translated on your device into {LANGUAGES.find((l) => l.code === tr.lang)?.label}. Machine translation can be wrong; the English original is the reference.
+            </p>
+          )}
+          {settings.showTakeaways && !tr && post.takeaways.length > 0 && (
+            <aside aria-label="Key takeaways" className="takeaways mb-10 p-6">
               <p className="flex items-center gap-2 eyebrow text-[var(--c-ink)] mb-3 [--ip-mc-fill:var(--c)]"><Sparkles size={16} /> In short</p>
               <ul className="list-none m-0 p-0 space-y-2.5">
                 {post.takeaways.map((k) => (
@@ -180,10 +189,10 @@ export default function Post() {
             </aside>
           )}
 
-          <div className="prose-blog" style={{ fontSize: SIZES[size] }}>
+          <div className="prose-blog" data-size={settings.textSize} data-leading={settings.lineSpacing} data-justify={settings.justify || undefined} lang={tr?.lang}>
             {failed && <p>This post didn't load. Check your connection and reload the page.</p>}
             {!md && !failed && <div className="space-y-4" aria-busy="true" aria-label="Loading post">{[92, 100, 86, 97, 74].map((w, i) => <div key={i} className="h-4 rounded bg-surface-3" style={{ width: `${w}%` }} />)}</div>}
-            {md && (
+            {shown && (
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
@@ -204,7 +213,7 @@ export default function Post() {
                   pre({ children }) { return <>{children}</>; },
                 }}
               >
-                {md}
+                {shown}
               </ReactMarkdown>
             )}
           </div>
@@ -264,16 +273,12 @@ export default function Post() {
             )}
             <div>
               <p className="eyebrow flex items-center gap-2 mb-2"><FontSize size={16} /> Text size</p>
-              <div className="flex p-[3px] gap-[2px] rounded-full bg-surface-3 w-fit" role="group" aria-label="Text size">
-                {['Small', 'Default', 'Large'].map((l, i) => (
-                  <button key={l} onClick={() => pickSize(i)} aria-pressed={size === i}
-                    className={`px-3 h-8 rounded-full text-[13px] font-semibold cursor-pointer ${size === i ? 'bg-surface shadow-sm text-ink-1' : 'text-ink-2'}`}>{l}</button>
+              <div className="segmented" role="radiogroup" aria-label="Text size">
+                {['S', 'M', 'L', 'XL'].map((l, i) => (
+                  <button key={l} role="radio" aria-checked={settings.textSize === i} onClick={() => set('textSize', i as 0 | 1 | 2 | 3)}>{l}</button>
                 ))}
               </div>
             </div>
-            <button onClick={copyLink} className="btn btn-sm" aria-live="polite">
-              {copied ? <><Check size={14} /> Link copied</> : <><LinkIcon size={14} /> Copy link</>}
-            </button>
           </div>
         </aside>
       </div>

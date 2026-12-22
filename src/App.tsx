@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react';
 
 const Post = lazy(() => import('./pages/Post'));
 import About from './pages/About';
+import Saved from './pages/Saved';
 import NotFound from './pages/NotFound';
 
 /** Old /blog?category=… links land on the archive. */
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: 'topic/:topic', element: <Archive /> },
       { path: 'blog/:slug', element: <Suspense fallback={<div className="shell py-24" aria-busy="true" />}><Post /></Suspense> },
       { path: 'about', element: <About /> },
+      { path: 'saved', element: <Saved /> },
       { path: '*', element: <NotFound /> },
     ],
   },

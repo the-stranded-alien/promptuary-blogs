@@ -109,7 +109,7 @@ export default function Cover({ post, className = '', label = false }: { post: P
   const facet = TOPIC_BY_ID[post.topic]?.facet ?? 'ink';
 
   return (
-    <div className={`f-${facet} relative overflow-hidden bg-[var(--c)] ${className}`} aria-hidden="true">
+    <div className={`cover f-${facet} relative overflow-hidden bg-[var(--c)] ${className}`} aria-hidden="true">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
         <defs>
           <linearGradient id={`g${id}`} gradientTransform={`rotate(${angle} .5 .5)`}>

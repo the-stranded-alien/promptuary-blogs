@@ -1,71 +1,53 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { applySettings, loadSettings, saveSettings, DEFAULTS, type Settings } from '../settings';
 
-export type Theme = 'light' | 'sepia' | 'dark';
-
-const STORAGE_KEY = 'promptuary-blog:theme';
-const LEGACY_KEY = 'theme'; // read once so returning readers keep their choice
-
-interface ThemeContextValue {
-  theme: Theme;
-  setTheme: (t: Theme) => void;
+interface SettingsContextValue {
+  settings: Settings;
+  set: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  reset: () => void;
+  settingsOpen: boolean;
+  openSettings: (section?: string) => void;
+  closeSettings: () => void;
+  section: string;
 }
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
-
-function isTheme(v: string | null): v is Theme {
-  return v === 'light' || v === 'sepia' || v === 'dark';
-}
-
-function readStored(): Theme | null {
-  try {
-    const v = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
-    return isTheme(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  root.classList.toggle('dark', theme === 'dark');
-  root.classList.toggle('theme-sepia', theme === 'sepia');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', getComputedStyle(document.body).backgroundColor);
-}
+const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => readStored() ?? 'light');
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [settingsOpen, setOpen] = useState(false);
+  const [section, setSection] = useState('appearance');
 
   useEffect(() => {
-    applyTheme(theme);
-    try { localStorage.setItem(STORAGE_KEY, theme); } catch { /* private mode: this visit only */ }
-  }, [theme]);
+    applySettings(settings);
+    saveSettings(settings);
+  }, [settings]);
 
-  // High contrast follows the system setting, on top of any theme.
+  // "System" options follow the OS while the page is open.
   useEffect(() => {
-    const mq = matchMedia('(prefers-contrast: more)');
-    const sync = () => document.documentElement.classList.toggle('high-contrast', mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    const queries = ['(prefers-contrast: more)', '(prefers-reduced-motion: reduce)', '(prefers-reduced-transparency: reduce)'].map((q) => matchMedia(q));
+    const sync = () => applySettings(settings);
+    queries.forEach((q) => q.addEventListener('change', sync));
+    return () => queries.forEach((q) => q.removeEventListener('change', sync));
+  }, [settings]);
+
+  const set = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setSettings((s) => ({ ...s, [key]: value }));
   }, []);
+  const reset = useCallback(() => setSettings(DEFAULTS), []);
+  const openSettings = useCallback((s?: string) => { if (s) setSection(s); setOpen(true); }, []);
+  const closeSettings = useCallback(() => setOpen(false), []);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme: setThemeState }}>
+    <SettingsContext.Provider value={{ settings, set, reset, settingsOpen, openSettings, closeSettings, section }}>
       {children}
-    </ThemeContext.Provider>
+    </SettingsContext.Provider>
   );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useTheme must be used within ThemeProvider');
+export function useSettings() {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error('useSettings must be used within ThemeProvider');
   return ctx;
 }

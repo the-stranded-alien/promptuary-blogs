@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Promptuary Blog: colour themes and looks.
+   Two independent switches on <html>:
+     data-theme = light | sepia | forest | sun | solarized | marble      (light)
+                  dark | midnight | ocean | nord | monokai | neon        (dark, plus .dark)
+     data-look  = glass | brutal | retro | minimal
+   Themes only set colour tokens. Looks only set shape, depth and decoration
+   tokens, so any look works with any theme. Values for Ocean, Forest, Sun,
+   Monokai, Nord, Solarized, Marble and Neon match Promptuary Markdown.
+   --amb-1..3 are the ambient colours behind the page (aurora, backdrop).
+   ========================================================================== */
+
+:root {
+  --amb-1: var(--pr-violet);
+  --amb-2: var(--pr-magenta);
+  --amb-3: var(--pr-amber);
+  --amb-4: var(--pr-teal);
+  --amb-strength: 1;
+}
+.dark { --amb-strength: 1.25; }
+
+/* ---------- Light family ---------- */
+[data-theme="sepia"] {
+  --bg-app: #F3ECDC; --surface: #FBF7EE; --surface-2: #F6EFE0; --surface-3: #ECE2CB;
+  --bg-header: rgba(251, 247, 238, .82);
+  --border: #DDD0B4; --border-light: #E8DEC8; --border-strong: #BCA987;
+  --text-1: #2B1E0E; --text-2: #47361F; --text-3: #5E4A33; --text-4: #66523B;
+  --accent-ink: #7A4A00;
+  --code-bg: #F1E9D6; --code-border: #DDD0B4; --code-fg: #2B1E0E;
+  --ip-stroke: #2B1E0E; --ip-mc-stroke: #2B1E0E;
+  --amb-1: #C9852A; --amb-2: #B4532A; --amb-3: #E5B567; --amb-4: #8E9A5B;
+  --shadow-sm: 0 1px 2px rgba(60, 40, 10, .07), 0 0 0 1px rgba(60, 40, 10, .03);
+  --shadow-md: 0 8px 22px -8px rgba(60, 40, 10, .16), 0 2px 4px rgba(60, 40, 10, .05);
+  --shadow-lg: 0 18px 44px -12px rgba(60, 40, 10, .22);
+}
+[data-theme="sepia"] .f-amber { --c-ink: #7A4A00; }
+
+[data-theme="forest"] {
+  --bg-app: #E3ECE2; --surface: #F7FAF6; --surface-2: #F2F7F1; --surface-3: #E6EFE4;
+  --bg-header: rgba(244, 248, 243, .85);
+  --border: #CBDCC9; --border-light: #DDE9DB; --border-strong: #9FBB9C;
+  --text-1: #14231A; --text-2: #24392B; --text-3: #4B6553; --text-4: #4F6957;
+  --accent: #2F7D4F; --accent-ink: #256B42; --on-accent: #FFFFFF;
+  --code-bg: #E9F1E7; --code-border: #C7D9C4; --code-fg: #14231A;
+  --amb-1: #2F7D4F; --amb-2: #8DBF5A; --amb-3: #F2C14E; --amb-4: #3E8E8A;
+  --ip-mc-stroke: #12301D;
+}
+[data-theme="sun"] {
+  --bg-app: #FBEDD0; --surface: #FFFDF7; --surface-2: #FFFAF0; --surface-3: #FEF1D6;
+  --bg-header: rgba(255, 250, 238, .85);
+  --border: #F0D49B; --border-light: #F7E6C0; --border-strong: #D9A94C;
+  --text-1: #2B1A05; --text-2: #43290A; --text-3: #6E4B16; --text-4: #74501A;
+  --accent: #C2410C; --accent-ink: #A8380A; --on-accent: #FFFFFF;
+  --code-bg: #FFF4DC; --code-border: #F0D49B; --code-fg: #2B1A05;
+  --amb-1: #F59E0B; --amb-2: #EA580C; --amb-3: #FDE047; --amb-4: #F97316;
+  --ip-mc-stroke: #3B1D04;
+}
+[data-theme="solarized"] {
+  --bg-app: #EEE8D5; --surface: #FDF6E3; --surface-2: #F8F1DC; --surface-3: #EFE7CF;
+  --bg-header: rgba(253, 246, 227, .88);
+  --border: #DCD3B6; --border-light: #E8E1C8; --border-strong: #B3A987;
+  --text-1: #073642; --text-2: #22424B; --text-3: #4F646B; --text-4: #53676D;
+  --accent: #165C8D; --accent-ink: #165C8D; --on-accent: #FFFFFF;
+  --code-bg: #F5EED8; --code-border: #DCD3B6; --code-fg: #073642;
+  --amb-1: #268BD2; --amb-2: #D33682; --amb-3: #B58900; --amb-4: #2AA198;
+  --ip-mc-stroke: #002B36;
+}
+[data-theme="marble"] {
+  --bg-app: #ECECEC; --surface: #FFFFFF; --surface-2: #FAFAFA; --surface-3: #F0F0F0;
+  --bg-header: rgba(255, 255, 255, .86);
+  --border: #DCDCDC; --border-light: #EBEBEB; --border-strong: #A8A8A8;
+  --text-1: #0A0A0A; --text-2: #262626; --text-3: #525252; --text-4: #595959;
+  --accent: #111111; --accent-ink: #111111; --on-accent: #FFFFFF;
+  --code-bg: #F5F5F5; --code-border: #DCDCDC; --code-fg: #0A0A0A;
+  --amb-1: #9CA3AF; --amb-2: #D4D4D8; --amb-3: #A1A1AA; --amb-4: #E4E4E7;
+  --ip-tone: #6D28D9; --ip-mc-fill: #6D28D9; --ip-mc-stroke: #2A1863;
+}
+
+/* ---------- Dark family (each also carries .dark) ---------- */
+[data-theme="midnight"] {
+  --bg-app: #070B1A; --surface: #0E1430; --surface-2: #141B3D; --surface-3: #1B2350;
+  --bg-header: rgba(14, 20, 48, .78);
+  --border: #263063; --border-light: #1C2550; --border-strong: #3A4686;
+  --text-1: #EEF2FF; --text-2: #C7D0F0; --text-3: #A3ADD9; --text-4: #97A2D0;
+  --accent: #7AA2FF; --accent-ink: #9DBBFF; --on-accent: #070B1A;
+  --code-bg: #0A1028; --code-border: #263063; --code-fg: #E3E9FF;
+  --amb-1: #3B5BFF; --amb-2: #8B5CF6; --amb-3: #22D3EE; --amb-4: #1E3A8A;
+}
+[data-theme="ocean"] {
+  --bg-app: #0A1824; --surface: #0F2130; --surface-2: #112536; --surface-3: #163044;
+  --bg-header: rgba(15, 33, 48, .8);
+  --border: #1D3A52; --border-light: #163044; --border-strong: #2B5373;
+  --text-1: #EEF8FF; --text-2: #CFE6F5; --text-3: #94B8D1; --text-4: #8AAEC7;
+  --accent: #38BDF8; --accent-ink: #5CCBFA; --on-accent: #06202E;
+  --code-bg: #0C1C29; --code-border: #1D3A52; --code-fg: #E2F3FF;
+  --amb-1: #0EA5E9; --amb-2: #2DD4BF; --amb-3: #6366F1; --amb-4: #0369A1;
+  --ip-pop: #FB7185;
+}
+[data-theme="nord"] {
+  --bg-app: #242933; --surface: #2E3440; --surface-2: #313744; --surface-3: #3B4252;
+  --bg-header: rgba(46, 52, 64, .82);
+  --border: #3B4252; --border-light: #353B49; --border-strong: #4C566A;
+  --text-1: #ECEFF4; --text-2: #E5E9F0; --text-3: #BCC4D3; --text-4: #B3BCCC;
+  --accent: #88C0D0; --accent-ink: #8FC7D6; --on-accent: #242933;
+  --code-bg: #2B303B; --code-border: #434C5E; --code-fg: #ECEFF4;
+  --amb-1: #5E81AC; --amb-2: #88C0D0; --amb-3: #B48EAD; --amb-4: #A3BE8C;
+  --ip-pop: #EBCB8B;
+}
+[data-theme="monokai"] {
+  --bg-app: #1E1F1A; --surface: #272822; --surface-2: #2D2E27; --surface-3: #3A3B32;
+  --bg-header: rgba(39, 40, 34, .84);
+  --border: #3E3D32; --border-light: #33342C; --border-strong: #5B5A4C;
+  --text-1: #F8F8F2; --text-2: #E6E6DC; --text-3: #BAB7A1; --text-4: #ADAA93;
+  --accent: #FF6B9A; --accent-ink: #FF84AC; --on-accent: #1E1F1A;
+  --code-bg: #23241F; --code-border: #3E3D32; --code-fg: #F8F8F2;
+  --amb-1: #F92672; --amb-2: #A6E22E; --amb-3: #66D9EF; --amb-4: #FD971F;
+  --ip-pop: #A6E22E;
+}
+[data-theme="neon"] {
+  --bg-app: #07060F; --surface: #0F0D20; --surface-2: #15122B; --surface-3: #1D1938;
+  --bg-header: rgba(15, 13, 32, .78);
+  --border: #2A1F4D; --border-light: #1C1538; --border-strong: #46327D;
+  --text-1: #F8F4FF; --text-2: #E3DCFF; --text-3: #AE9FDB; --text-4: #A193CC;
+  --accent: #FF2BD6; --accent-ink: #FF5CE0; --on-accent: #07060F;
+  --code-bg: #0A0818; --code-border: #2A1F4D; --code-fg: #F1EAFF;
+  --amb-1: #FF2BD6; --amb-2: #00E5FF; --amb-3: #B026FF; --amb-4: #39FF14;
+  --amb-strength: 1.5;
+  --ip-pop: #00E5FF;
+}
+
+/* ==========================================================================
+   Looks: shape, depth, decoration
+   ========================================================================== */
+:root {
+  --card-bg: var(--surface);
+  --card-line: var(--border);
+  --card-bw: 1px;
+  --card-radius: 18px;
+  --card-shadow: var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-lg);
+  --card-blur: none;
+  --lift: translateY(-3px);
+  --btn-radius: var(--radius-pill);
+  --chip-radius: var(--radius-pill);
+  --nav-bg: var(--bg-header);
+  --nav-blur: saturate(1.6) blur(16px);
+  --nav-line: var(--border);
+  --nav-bw: 1px;
+  --label-font: var(--font-sans);
+  --label-tracking: var(--tracking-caps);
+  --h-weight: 800;
+  --hard: var(--text-1);
+  --panel-bg: var(--surface);
+}
+
+/* Glass: frosted cards over a drifting colour field */
+[data-look="glass"] {
+  --card-bg: color-mix(in srgb, var(--surface) 58%, transparent);
+  --card-line: color-mix(in srgb, #fff 60%, transparent);
+  --card-blur: blur(22px) saturate(170%);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / .65), 0 22px 50px -30px color-mix(in srgb, var(--amb-1) 55%, transparent);
+  --card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / .8), 0 30px 64px -26px color-mix(in srgb, var(--amb-1) 70%, transparent);
+  --card-radius: 22px;
+  --nav-bg: color-mix(in srgb, var(--surface) 55%, transparent);
+  --nav-line: color-mix(in srgb, #fff 50%, transparent);
+  --panel-bg: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+.dark[data-look="glass"] {
+  --card-bg: color-mix(in srgb, var(--surface) 52%, transparent);
+  --card-line: rgb(255 255 255 / .11);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 24px 60px -28px rgb(0 0 0 / .65);
+  --card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 1px color-mix(in srgb, var(--amb-1) 35%, transparent), 0 30px 70px -24px color-mix(in srgb, var(--amb-1) 45%, transparent);
+  --nav-bg: color-mix(in srgb, var(--surface) 50%, transparent);
+  --nav-line: rgb(255 255 255 / .08);
+}
+
+/* Brutal: thick ink outlines, flat fills, hard offset shadows */
+[data-look="brutal"] {
+  --card-bw: 2.5px;
+  --card-line: var(--text-1);
+  --card-radius: 14px;
+  --card-shadow: 5px 5px 0 var(--hard);
+  --card-shadow-hover: 8px 8px 0 var(--hard);
+  --lift: translate(-3px, -3px);
+  --btn-radius: 10px;
+  --chip-radius: 8px;
+  --nav-bg: var(--surface);
+  --nav-blur: none;
+  --nav-line: var(--text-1);
+  --nav-bw: 2.5px;
+  --h-weight: 900;
+}
+.dark[data-look="brutal"] { --hard: var(--accent); --card-line: var(--text-2); }
+
+/* Retro: neon horizon, grid floor, mono labels */
+[data-look="retro"] {
+  --card-radius: 6px;
+  --btn-radius: 6px;
+  --chip-radius: 4px;
+  --label-font: var(--font-mono);
+  --label-tracking: .14em;
+  --card-bg: color-mix(in srgb, var(--surface) 84%, transparent);
+  --card-line: color-mix(in srgb, var(--amb-2) 40%, var(--border));
+  --card-blur: blur(8px);
+  --card-shadow: 0 0 0 1px color-mix(in srgb, var(--amb-2) 10%, transparent), 0 14px 36px -22px color-mix(in srgb, var(--amb-2) 60%, transparent);
+  --card-shadow-hover: 0 0 0 1px color-mix(in srgb, var(--amb-2) 40%, transparent), 0 0 40px -8px color-mix(in srgb, var(--amb-2) 55%, transparent);
+  --nav-bg: color-mix(in srgb, var(--bg-app) 72%, transparent);
+  --nav-line: color-mix(in srgb, var(--amb-2) 35%, transparent);
+}
+.dark[data-look="retro"] {
+  --card-line: color-mix(in srgb, var(--amb-2) 55%, transparent);
+  --card-shadow: 0 0 0 1px color-mix(in srgb, var(--amb-2) 14%, transparent), 0 0 30px -10px color-mix(in srgb, var(--amb-2) 55%, transparent);
+}
+
+/* Minimal: quiet, flat, nothing behind the page */
+[data-look="minimal"] {
+  --card-shadow: none;
+  --card-shadow-hover: 0 0 0 1px var(--border-strong);
+  --card-radius: 12px;
+  --lift: none;
+  --nav-blur: none;
+  --nav-bg: var(--bg-app);
+  --h-weight: 750;
+}

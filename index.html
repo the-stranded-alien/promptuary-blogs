@@ -10,14 +10,23 @@
     <meta name="theme-color" content="#F4F3FA" />
     <title>Promptuary Blog</title>
     <script>
-      // Apply the saved theme before first paint (no flash).
+      // Apply saved look, theme and accessibility settings before first paint (no flash).
+      // Keep in sync with src/settings.ts.
       (function () {
-        var root = document.documentElement
-        var t = null
-        try { t = localStorage.getItem('promptuary-blog:theme') || localStorage.getItem('theme') } catch (e) {}
-        if (t === 'dark') root.classList.add('dark')
-        if (t === 'sepia') root.classList.add('theme-sepia')
-        if (matchMedia('(prefers-contrast: more)').matches) root.classList.add('high-contrast')
+        var root = document.documentElement, s = {}
+        try { s = JSON.parse(localStorage.getItem('promptuary-blog:settings') || '{}') || {} } catch (e) {}
+        if (!s.theme) { try { var old = localStorage.getItem('promptuary-blog:theme'); if (old === 'dark' || old === 'sepia') s.theme = old } catch (e) {} }
+        var dark = { dark: 1, midnight: 1, ocean: 1, nord: 1, monokai: 1, neon: 1 }
+        var theme = s.theme || 'light'
+        var tri = function (v, q) { return v === 'on' || (v !== 'off' && matchMedia(q).matches) }
+        root.dataset.look = s.look || 'glass'
+        root.dataset.theme = theme
+        if (dark[theme]) root.classList.add('dark')
+        root.style.colorScheme = dark[theme] ? 'dark' : 'light'
+        if (tri(s.highContrast, '(prefers-contrast: more)')) root.classList.add('high-contrast')
+        if (tri(s.reduceMotion, '(prefers-reduced-motion: reduce)')) root.classList.add('reduce-motion')
+        if (tri(s.reduceTransparency, '(prefers-reduced-transparency: reduce)')) root.classList.add('reduce-transparency')
+        if (s.showCovers === false) root.classList.add('no-covers')
       })()
       // GitHub Pages SPA redirect handler
       var redirect = sessionStorage.getItem('redirect')

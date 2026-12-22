@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useTheme, type Theme } from '../context/ThemeContext';
+import { useSettings } from '../context/ThemeContext';
+import { themeById } from '../settings';
 import { posts, TOPIC_BY_ID, TOPICS, fmtDate } from '../data/posts';
-import { Search, X, Sun, Moon, Book, Menu, Rss } from '../icons';
+import { Search, X, Sun, Moon, Menu, Rss, Settings as Gear, Bookmark } from '../icons';
 import { Logo } from './ui';
 
 const NAV_LINKS = [
@@ -13,26 +14,30 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
-  const { theme, setTheme } = useTheme();
+  const { settings, set, openSettings } = useSettings();
+  const isDark = themeById(settings.theme).dark;
+  const flip = () => set('theme', isDark ? 'light' : 'dark');
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(true); }
-      else if (e.key === '/' && !/input|textarea/i.test((e.target as HTMLElement).tagName)) { e.preventDefault(); setSearchOpen(true); }
+      else if (/input|textarea|select/i.test((e.target as HTMLElement).tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      else if (e.key === '/') { e.preventDefault(); setSearchOpen(true); }
+      else if (e.key === ',') { e.preventDefault(); openSettings(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openSettings]);
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `relative px-3 py-2 rounded-full text-[14px] font-semibold no-underline whitespace-nowrap transition-colors ${
-      isActive ? 'text-ink-1 bg-surface-3' : 'text-ink-2 hover:text-ink-1 hover:bg-surface-3'
+    `nav-link relative px-3 py-2 rounded-full text-[14px] font-semibold no-underline whitespace-nowrap transition-colors ${
+      isActive ? 'nav-active' : 'text-ink-2 hover:text-ink-1 hover:bg-surface-3'
     }`;
 
   return (
-    <header className="sticky top-0 z-50 glass border-b border-line">
+    <header className="site-nav sticky top-0 z-50">
       <nav className="shell h-16 flex items-center justify-between gap-4" aria-label="Main">
         <Logo />
 
@@ -49,7 +54,9 @@ export default function Navbar() {
           </button>
           <button onClick={() => setSearchOpen(true)} className="icon-btn sm:hidden" aria-label="Search posts"><Search size={18} /></button>
           <a href="/rss.xml" className="icon-btn hidden sm:inline-grid" aria-label="RSS feed"><Rss size={18} /></a>
-          <div className="hidden md:block"><ThemeSwitch theme={theme} setTheme={setTheme} /></div>
+          <NavLink to="/saved" className="icon-btn hidden sm:inline-grid" aria-label="Saved posts"><Bookmark size={18} /></NavLink>
+          <button onClick={flip} className="icon-btn" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <button onClick={() => openSettings('appearance')} className="icon-btn gear-btn" aria-label="Settings: looks, themes, accessibility, reading" title="Settings (,)"><Gear size={18} /></button>
           <button
             onClick={() => setMenuOpen((o) => !o)}
             className="lg:hidden icon-btn"
@@ -68,9 +75,9 @@ export default function Navbar() {
               <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuOpen(false)} className={linkCls}>{label}</NavLink>
             ))}
           </div>
-          <div className="shell pb-4 flex items-center gap-3 md:hidden">
-            <span className="eyebrow">Theme</span>
-            <ThemeSwitch theme={theme} setTheme={setTheme} />
+          <div className="shell pb-4 flex items-center gap-2">
+            <NavLink to="/saved" onClick={() => setMenuOpen(false)} className="btn btn-sm"><Bookmark size={16} />Saved</NavLink>
+            <button onClick={() => { setMenuOpen(false); openSettings('appearance'); }} className="btn btn-sm"><Gear size={16} />Settings</button>
           </div>
         </div>
       )}
@@ -114,8 +121,8 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-start justify-center pt-[12vh] px-4 bg-[var(--bg-overlay)]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Search posts" className="card w-full max-w-[640px] overflow-hidden shadow-[var(--shadow-xl)]" onKeyDown={onKey}>
+    <div className="fixed inset-0 z-[100] grid place-items-start justify-center pt-[12vh] px-4 bg-[var(--bg-overlay)] anim-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-label="Search posts" className="panel w-full max-w-[640px] overflow-hidden anim-pop" onKeyDown={onKey}>
         <div className="flex items-center gap-3 px-4 h-14 border-b border-line">
           <Search size={18} />
           <label htmlFor="search-input" className="sr-only">Search posts</label>
@@ -161,30 +168,6 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           <span><kbd className="font-mono">↑↓</kbd> to move</span><span><kbd className="font-mono">Enter</kbd> to open</span><span><kbd className="font-mono">Esc</kbd> to close</span>
         </p>
       </div>
-    </div>
-  );
-}
-
-/* Light / Sepia / Dark, as one segmented control */
-function ThemeSwitch({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
-  const options: { mode: Theme; icon: React.ReactNode; label: string }[] = [
-    { mode: 'light', icon: <Sun size={16} />, label: 'Light theme' },
-    { mode: 'sepia', icon: <Book size={16} />, label: 'Sepia theme' },
-    { mode: 'dark', icon: <Moon size={16} />, label: 'Dark theme' },
-  ];
-  return (
-    <div className="flex items-center p-[3px] gap-[2px] rounded-full bg-surface-3" role="group" aria-label="Theme">
-      {options.map(({ mode, icon, label }) => (
-        <button
-          key={mode}
-          onClick={() => setTheme(mode)}
-          aria-label={label}
-          aria-pressed={theme === mode}
-          className={`w-8 h-8 grid place-items-center rounded-full transition-colors cursor-pointer ${theme === mode ? 'bg-surface shadow-sm' : 'hover:bg-surface/60'}`}
-        >
-          {icon}
-        </button>
-      ))}
     </div>
   );
 }

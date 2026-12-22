@@ -3,7 +3,9 @@ import { posts, TOPICS, postsInTopic, groupByWeek, weekLabel, trendingTags, fmtD
 import { LeadStory, StackItem, TileCard } from '../components/PostCard';
 import { TopicIcon } from '../components/Cover';
 import { SectionHead } from '../components/ui';
-import { ArrowRight, Fire } from '../icons';
+import { ArrowRight, Fire, History } from '../icons';
+import { useLibrary } from '../lib/library';
+import { getPost } from '../data/posts';
 
 function isoWeek(d: Date) {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -23,13 +25,15 @@ export default function Home() {
   const tags = trendingTags(12);
   const today = new Date();
   const sourceCount = posts.reduce((n, p) => n + p.sources.length, 0);
+  const lib = useLibrary();
+  const resume = lib.history.filter((h) => h.progress > 3 && h.progress < 95).map((h) => ({ h, p: getPost(h.slug) })).filter((x) => x.p).slice(0, 3);
 
   if (!lead) return <div className="shell py-24 text-center text-ink-2">No posts yet.</div>;
 
   return (
     <div className="pb-8">
       {/* ── Masthead: compact, so stories start above the fold ── */}
-      <section className="aurora border-b border-line">
+      <section className="aurora masthead border-b border-line">
         <div className="shell pt-8 pb-6 sm:pt-10 sm:pb-7 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="space-y-4">
             <p className="eyebrow">
@@ -48,7 +52,7 @@ export default function Home() {
               [sourceCount, 'sources cited'],
               [fmtDate(posts[0].date, 'short'), 'last update'],
             ].map(([v, l]) => (
-              <div key={l} className="card px-4 py-3 min-w-[96px] bg-[color-mix(in_srgb,var(--surface)_80%,transparent)]">
+              <div key={l} className="card stat px-4 py-3 min-w-[96px]">
                 <dt className="meta">{l}</dt>
                 <dd className="m-0 text-[22px] font-extrabold tracking-[-0.03em] tabular-nums text-ink-1">{v}</dd>
               </div>
@@ -66,6 +70,20 @@ export default function Home() {
       </section>
 
       <div className="shell space-y-20 pt-10">
+        {resume.length > 0 && (
+          <section aria-labelledby="resume">
+            <h2 id="resume" className="eyebrow flex items-center gap-2 mb-3"><History size={16} /> Continue reading</h2>
+            <div className="grid gap-3 md:grid-cols-3">
+              {resume.map(({ h, p }) => (
+                <Link key={p!.slug} to={`/blog/${p!.slug}`} className="card lift p-4 no-underline text-ink-1">
+                  <span className="block font-bold leading-snug line-clamp-2">{p!.title}</span>
+                  <span className="progress mt-3" aria-hidden="true"><span style={{ width: `${h.progress}%` }} /></span>
+                  <span className="meta block mt-1.5">{h.progress}% read</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         {/* ── Lead + this week ───────────────────────────────── */}
         <section aria-labelledby="top-stories" className="grid gap-8 lg:grid-cols-[1.55fr_1fr]">
           <h2 id="top-stories" className="sr-only">Top stories</h2>

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (2026-12-22)
+
+- **Settings** (gear in the header, or press `,`): everything is stored in this browser only.
+- **Four looks**: Glass (frosted cards over a drifting colour field), Brutal (ink outlines, hard shadows), Retro (neon sun, grid floor, mono labels) and Minimal.
+- **Twelve colour themes**: Light, Sepia, Forest, Sun, Solarized, Marble, Dark, Midnight, Ocean, Nord, Monokai and Neon. Any look works with any theme.
+- **Accessibility**: high contrast, reduce motion and reduce transparency, each System / On / Off.
+- **Reading**: text size (S–XL), line spacing, column width, justified text, and switches for takeaways and cover art.
+- **On device**: Listen (read aloud with your system voices), plus Summarize and Translate with Chrome's built-in AI. Posts never leave your computer.
+- **Your library**: Save posts, a Saved page, "Continue reading" on the home page, data export and clearing.
+- Light/dark quick switch in the header.
+
 ## 2.0.0 (2026-12-22)
 
 - Rebuilt as a technical blog in the Promptuary editorial style: aurora masthead, generated cover art per post, topic facets (LLMs & GenAI, Agentic AI, Cloud & Infra, Software Engineering, Security, Essays).
