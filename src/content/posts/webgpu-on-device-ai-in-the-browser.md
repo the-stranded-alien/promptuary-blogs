@@ -71,7 +71,7 @@ Poor fits: tasks that need frontier-model quality, very long contexts, or consis
 
 **Run inference in a worker.** Keep the main thread for UI. Post inputs to the worker and stream results back.
 
-**Feature-detect and fall back.** Support isn't universal. The Transformers.js docs estimated around 85% global WebGPU support in March 2026, and adapters vary in features and memory limits. Have a ladder:
+**Feature-detect and fall back.** Support isn't universal. The Transformers.js docs put global WebGPU support at around 85%, and adapters vary in features and memory limits. Have a ladder:
 
 ```text
 WebGPU available and adapter OK  ->  run on GPU
