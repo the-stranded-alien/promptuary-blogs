@@ -3,12 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Technical deep dives on LLMs, agents, cloud and software engineering, with code and sources. Part of Promptuary." />
     <!--head-meta-->
     <link rel="alternate" type="application/rss+xml" title="Promptuary Blog" href="/rss.xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="Blog" />
+    <meta name="apple-mobile-web-app-title" content="Blog" />
     <meta name="theme-color" content="#F4F3FA" />
-    <title>Promptuary Blog</title>
+    <title>Blog</title>
     <script>
       // Apply saved look, theme and accessibility settings before first paint (no flash).
       // Keep in sync with src/settings.ts.
@@ -17,7 +21,8 @@
         try { s = JSON.parse(localStorage.getItem('promptuary-blog:settings') || '{}') || {} } catch (e) {}
         if (!s.theme) { try { var old = localStorage.getItem('promptuary-blog:theme'); if (old === 'dark' || old === 'sepia') s.theme = old } catch (e) {} }
         var dark = { dark: 1, midnight: 1, ocean: 1, nord: 1, monokai: 1, neon: 1 }
-        var theme = s.theme || 'light'
+        var theme = s.theme || 'system'
+        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         var tri = function (v, q) { return v === 'on' || (v !== 'off' && matchMedia(q).matches) }
         root.dataset.look = s.look || 'glass'
         root.dataset.theme = theme

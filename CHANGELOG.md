@@ -1,5 +1,18 @@
 # Changelog
 
+Readers see the short version of this in Settings → Versions (`src/lib/releases.ts`).
+
+## 2.2.0 (2026-12-23)
+
+- **Offline and installable**: the newest 12 posts, and any that were opened or saved, open without a connection.
+- **Search does more**: ⌘K / Ctrl+K also finds actions, themes and Settings sections. `?` opens Help.
+- **Back up and restore** saved posts, history and settings. Deleting has Undo. Reads the file from "Export my data" in 2.1.0.
+- **Settings** in the family's standard form, with Storage, App, Versions and About. A System theme, which is the default for new readers.
+- The blog has its own logo. The tab says "Blog", or the page and "Blog".
+- Faster start: source lists load with the post page only (202 KB to 151 KB of JavaScript, compressed).
+- Fixed: reading tools had no names for screen readers on phones, sideways scrolling at 320px, low contrast in Nord and Sepia, a day in the history that could be off by one, and links in the footer.
+- Unit tests, real-Chrome checks and CI that runs them before every deploy.
+
 ## 2.1.0 (2026-12-22)
 
 - **Settings** (gear in the header, or press `,`): everything is stored in this browser only.

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Promptuary Blog</title>
+    <title>Blog</title>
     <script>
       // GitHub Pages SPA routing redirect
-      sessionStorage.setItem('redirect', window.location.pathname + window.location.search);
+      sessionStorage.setItem('redirect', window.location.pathname + window.location.search + window.location.hash);
       window.location.replace('/');
     </script>
   </head>

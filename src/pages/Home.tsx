@@ -5,6 +5,7 @@ import { TopicIcon } from '../components/Cover';
 import { SectionHead } from '../components/ui';
 import { ArrowRight, Fire, History } from '../icons';
 import { useLibrary } from '../lib/library';
+import { useTitle } from '../lib/title';
 import { getPost } from '../data/posts';
 
 function isoWeek(d: Date) {
@@ -16,6 +17,7 @@ function isoWeek(d: Date) {
 }
 
 export default function Home() {
+  useTitle();
   const news = posts.filter((p) => p.topic !== 'essays');
   const lead = news.find((p) => p.featured) ?? news[0];
   const rest = news.filter((p) => p !== lead);
@@ -24,7 +26,7 @@ export default function Home() {
   const weeks = groupByWeek(news).slice(0, 4);
   const tags = trendingTags(12);
   const today = new Date();
-  const sourceCount = posts.reduce((n, p) => n + p.sources.length, 0);
+  const sourceCount = posts.reduce((n, p) => n + p.sourceCount, 0);
   const lib = useLibrary();
   const resume = lib.history.filter((h) => h.progress > 3 && h.progress < 95).map((h) => ({ h, p: getPost(h.slug) })).filter((x) => x.p).slice(0, 3);
 
@@ -46,15 +48,15 @@ export default function Home() {
               Hands-on technical writing on LLMs, agents, cloud and software engineering: how things work, how to build with them, and what to watch out for. Every post links its sources.
             </p>
           </div>
-          <dl className="flex gap-3 sm:gap-4">
+          <dl className="flex gap-2 sm:gap-4">
             {[
               [posts.length, 'posts'],
               [sourceCount, 'sources cited'],
               [fmtDate(posts[0].date, 'short'), 'last update'],
             ].map(([v, l]) => (
-              <div key={l} className="card stat px-4 py-3 min-w-[96px]">
-                <dt className="meta">{l}</dt>
-                <dd className="m-0 text-[22px] font-extrabold tracking-[-0.03em] tabular-nums text-ink-1">{v}</dd>
+              <div key={l} className="card stat flex-1 min-w-0 px-3 sm:px-4 py-3 sm:min-w-[96px]">
+                <dt className="meta leading-tight sm:whitespace-nowrap">{l}</dt>
+                <dd className="m-0 text-[20px] sm:text-[22px] whitespace-nowrap font-extrabold tracking-[-0.03em] tabular-nums text-ink-1">{v}</dd>
               </div>
             ))}
           </dl>
@@ -62,7 +64,7 @@ export default function Home() {
         {tags.length > 0 && (
           <div className="shell pb-5">
             <div className="scroll-x flex items-center gap-2 -mx-1 px-1">
-              <span className="eyebrow inline-flex items-center gap-1.5 shrink-0 mr-1 text-ink-2"><Fire size={16} /> Trending</span>
+              <span className="eyebrow inline-flex items-center gap-1.5 shrink-0 mr-1 text-ink-2"><Fire size={16} /> Popular tags</span>
               {tags.map((t) => <Link key={t} to={`/latest?tag=${encodeURIComponent(t)}`} className="tag shrink-0">#{t}</Link>)}
             </div>
           </div>
@@ -85,7 +87,7 @@ export default function Home() {
           </section>
         )}
         {/* ── Lead + this week ───────────────────────────────── */}
-        <section aria-labelledby="top-stories" className="grid gap-8 lg:grid-cols-[1.55fr_1fr]">
+        <section aria-labelledby="top-stories" className="grid gap-8 grid-cols-1 lg:grid-cols-[1.55fr_1fr]">
           <h2 id="top-stories" className="sr-only">Top stories</h2>
           <LeadStory post={lead} as="h3" />
           <div className="card p-6">
@@ -103,7 +105,7 @@ export default function Home() {
         {latest.length > 0 && (
           <section aria-labelledby="latest">
             <SectionHead id="latest" kicker="Fresh" title="Latest posts" action={<Link to="/latest" className="btn btn-sm shrink-0">View all <ArrowRight size={14} /></Link>} />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {latest.map((p) => <TileCard key={p.slug} post={p} />)}
             </div>
           </section>
@@ -112,7 +114,7 @@ export default function Home() {
         {/* ── Week by week ───────────────────────────────────── */}
         <section aria-labelledby="weeks">
           <SectionHead id="weeks" kicker="The archive" title="Week by week" action={<Link to="/latest" className="btn btn-sm shrink-0">Full archive <ArrowRight size={14} /></Link>} />
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
             {weeks.map((w) => (
               <div key={w.week} className="card p-5">
                 <p className="text-[13px] font-bold text-ink-1 mb-3 tabular-nums">{weekLabel(w.week)}</p>
@@ -137,7 +139,7 @@ export default function Home() {
           if (list.length === 0) return null;
           return (
             <section key={t.id} aria-labelledby={`topic-${t.id}`} className={`f-${t.facet}`}>
-              <div className="flex items-end justify-between gap-4 pb-4 mb-6 border-b-2 border-[var(--c)]">
+              <div className="flex flex-wrap items-end justify-between gap-4 pb-4 mb-6 border-b-2 border-[var(--c)]">
                 <div className="flex items-center gap-3">
                   <span className="grid place-items-center w-11 h-11 rounded-2xl bg-[var(--c-soft)] [--ip-mc-fill:var(--c)]"><TopicIcon topic={t.id} size={24} /></span>
                   <div>
@@ -147,7 +149,7 @@ export default function Home() {
                 </div>
                 <Link to={`/topic/${t.id}`} className="btn btn-sm shrink-0">{list.length} posts <ArrowRight size={14} /></Link>
               </div>
-              <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+              <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
                 <TileCard post={list[0]} />
                 <div className="divide-y divide-[var(--border)]">
                   {list.slice(1, 5).map((p) => <StackItem key={p.slug} post={p} />)}

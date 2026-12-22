@@ -1,9 +1,10 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
+import details from 'virtual:post-details';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import SyntaxHighlighter, { knownLanguage } from '../components/highlighter';
-import { getPost, loadBody, posts, related, fmtDate, TOPIC_BY_ID, type PostMeta, type SourceLink } from '../data/posts';
+import { getPost, loadBody, posts, related, fmtDate, TOPIC_BY_ID, type PostDetails, type PostMeta, type SourceLink } from '../data/posts';
 import { TileCard, TopicChip } from '../components/PostCard';
 import Cover from '../components/Cover';
 import { Avatar } from '../components/ui';
@@ -11,8 +12,11 @@ import { codeTheme } from '../styles/codeTheme';
 import ReaderTools from '../components/ReaderTools';
 import { useSettings } from '../context/ThemeContext';
 import { recordProgress } from '../lib/library';
+import { useTitle } from '../lib/title';
+import Segmented from '../components/Segmented';
 import { LANGUAGES } from '../lib/onDevice';
-import { ArrowLeft, ArrowRight, Check, Copy, External, FontSize, List, Sparkles, Translate } from '../icons';
+import { toast } from '../lib/toast';
+import { ArrowLeft, ArrowRight, Check, Copy, External, FontSize, Lightning, List, Translate } from '../icons';
 
 /* ── Helpers ─────────────────────────────────────────────────── */
 const slugify = (s: string) => s.toLowerCase().replace(/[`*_~[\]()]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -46,7 +50,7 @@ function ReadingProgress({ slug, remember }: { slug: string; remember: boolean }
     return () => window.removeEventListener('scroll', update);
   }, [slug, remember]);
   return (
-    <div className="fixed top-0 left-0 right-0 h-[3px] z-[60]" aria-hidden="true">
+    <div className="reading-progress fixed top-0 left-0 right-0 h-[3px] z-[60]" aria-hidden="true">
       <div className="h-full bg-[var(--pr-prism)]" style={{ width: `${pct}%` }} />
     </div>
   );
@@ -59,7 +63,7 @@ function CodeBlock({ language, children }: { language: string; children: string 
       <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-[var(--code-border)]">
         <span className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-ink-3">{language || 'code'}</span>
         <button
-          onClick={() => { void navigator.clipboard.writeText(children); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+          onClick={() => { navigator.clipboard.writeText(children).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => toast("The code couldn't be copied. Select it and copy it by hand.")); }}
           aria-label={copied ? 'Copied' : 'Copy code'}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-2 hover:text-ink-1 cursor-pointer"
         >
@@ -118,12 +122,14 @@ export default function Post() {
     if (!post) return;
     let live = true;
     loadBody(post.slug).then((m) => live && setBody({ slug: post.slug, md: m })).catch(() => live && setFailedSlug(post.slug));
-    document.title = `${post.title} · Promptuary Blog`;
-    return () => { live = false; document.title = 'Promptuary Blog'; };
+    return () => { live = false; };
   }, [post]);
+
+  useTitle(post?.title);
 
   if (!post) return <Navigate to="/latest" replace />;
 
+  const { takeaways, sources, further }: PostDetails = details[post.slug];
   const t = TOPIC_BY_ID[post.topic];
   const idx = posts.indexOf(post);
   const newer: PostMeta | undefined = posts[idx - 1];
@@ -158,7 +164,7 @@ export default function Post() {
                 <p className="meta flex flex-wrap gap-x-2">
                   <time dateTime={post.date}>{fmtDate(post.date, 'day')}</time>
                   <span aria-hidden="true">·</span><span>{post.readingTime} min read</span>
-                  {post.sources.length > 0 && <><span aria-hidden="true">·</span><a href="#sources" className="text-ink-3 underline underline-offset-2">{post.sources.length} sources</a></>}
+                  {sources.length > 0 && <><span aria-hidden="true">·</span><a href="#sources" className="text-ink-3 underline underline-offset-2">{sources.length} sources</a></>}
                 </p>
               </div>
             </div>
@@ -176,11 +182,11 @@ export default function Post() {
               <Translate size={16} /> Translated on your device into {LANGUAGES.find((l) => l.code === tr.lang)?.label}. Machine translation can be wrong; the English original is the reference.
             </p>
           )}
-          {settings.showTakeaways && !tr && post.takeaways.length > 0 && (
+          {settings.showTakeaways && !tr && takeaways.length > 0 && (
             <aside aria-label="Key takeaways" className="takeaways mb-10 p-6">
-              <p className="flex items-center gap-2 eyebrow text-[var(--c-ink)] mb-3 [--ip-mc-fill:var(--c)]"><Sparkles size={16} /> In short</p>
+              <p className="flex items-center gap-2 eyebrow text-[var(--c-ink)] mb-3 [--ip-mc-fill:var(--c)]"><Lightning size={16} /> In short</p>
               <ul className="list-none m-0 p-0 space-y-2.5">
-                {post.takeaways.map((k) => (
+                {takeaways.map((k) => (
                   <li key={k} className="flex gap-3 text-[16.5px] leading-relaxed text-ink-1">
                     <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-[var(--c)] shrink-0" aria-hidden="true" />{k}
                   </li>
@@ -190,7 +196,7 @@ export default function Post() {
           )}
 
           <div className="prose-blog" data-size={settings.textSize} data-leading={settings.lineSpacing} data-justify={settings.justify || undefined} lang={tr?.lang}>
-            {failed && <p>This post didn't load. Check your connection and reload the page.</p>}
+            {failed && <div className="card p-6"><p className="font-semibold m-0">{navigator.onLine ? "This post didn't load" : "This post isn't saved on this device"}</p><p className="meta my-2">{navigator.onLine ? 'Reload the page to try again.' : 'Open it once you have a connection. The newest posts, and any you opened or saved, still open.'}</p><button type="button" className="btn btn-sm" onClick={() => location.reload()}>Try again</button></div>}
             {!md && !failed && <div className="space-y-4" aria-busy="true" aria-label="Loading post">{[92, 100, 86, 97, 74].map((w, i) => <div key={i} className="h-4 rounded bg-surface-3" style={{ width: `${w}%` }} />)}</div>}
             {shown && (
               <ReactMarkdown
@@ -224,18 +230,18 @@ export default function Post() {
             </div>
           )}
 
-          {post.sources.length > 0 && (
+          {sources.length > 0 && (
             <section id="sources" aria-labelledby="sources-h" className="mt-14 pt-8 border-t border-line scroll-mt-24">
               <h2 id="sources-h" className="text-[22px] font-extrabold tracking-[-0.025em] text-ink-1 mb-1">Sources</h2>
               <p className="text-ink-3 mb-5 text-[15px]">Where the facts in this post come from.</p>
-              <LinkList items={post.sources} numbered />
+              <LinkList items={sources} numbered />
             </section>
           )}
-          {post.further.length > 0 && (
+          {further.length > 0 && (
             <section aria-labelledby="further-h" className="mt-10">
               <h2 id="further-h" className="text-[22px] font-extrabold tracking-[-0.025em] text-ink-1 mb-1">Further reading</h2>
               <p className="text-ink-3 mb-5 text-[15px]">Helpful articles if you want to go deeper.</p>
-              <LinkList items={post.further} />
+              <LinkList items={further} />
             </section>
           )}
 
@@ -267,17 +273,13 @@ export default function Post() {
                       <a href={`#${h.id}`} className={`block py-1.5 text-[14px] leading-snug no-underline text-ink-2 hover:text-ink-1 border-l-2 border-transparent -ml-px hover:border-[var(--c)] ${h.depth === 3 ? 'pl-7' : 'pl-4'}`}>{h.text}</a>
                     </li>
                   ))}
-                  {post.sources.length > 0 && <li><a href="#sources" className="block py-1.5 pl-4 text-[14px] no-underline text-ink-2 hover:text-ink-1 border-l-2 border-transparent -ml-px hover:border-[var(--c)]">Sources</a></li>}
+                  {sources.length > 0 && <li><a href="#sources" className="block py-1.5 pl-4 text-[14px] no-underline text-ink-2 hover:text-ink-1 border-l-2 border-transparent -ml-px hover:border-[var(--c)]">Sources</a></li>}
                 </ul>
               </div>
             )}
             <div>
               <p className="eyebrow flex items-center gap-2 mb-2"><FontSize size={16} /> Text size</p>
-              <div className="segmented" role="radiogroup" aria-label="Text size">
-                {['S', 'M', 'L', 'XL'].map((l, i) => (
-                  <button key={l} role="radio" aria-checked={settings.textSize === i} onClick={() => set('textSize', i as 0 | 1 | 2 | 3)}>{l}</button>
-                ))}
-              </div>
+              <Segmented label="Text size" value={settings.textSize} onChange={(v) => set('textSize', v)} options={[{ value: 0, label: 'S' }, { value: 1, label: 'M' }, { value: 2, label: 'L' }, { value: 3, label: 'XL' }]} />
             </div>
           </div>
         </aside>
@@ -286,7 +288,7 @@ export default function Post() {
       {more.length > 0 && (
         <section aria-labelledby="related" className="shell mt-20">
           <h2 id="related" className="text-[26px] font-extrabold tracking-[-0.03em] text-ink-1 pb-4 mb-6 border-b border-line">Related posts</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((p) => <TileCard key={p.slug} post={p} />)}
           </div>
         </section>

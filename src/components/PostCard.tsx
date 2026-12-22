@@ -27,7 +27,7 @@ export function LeadStory({ post, as: Tag = 'h2' }: { post: PostMeta; as?: H }) 
       <Cover post={post} label className="aspect-[16/9] w-full" />
       <div className="p-6 sm:p-8 space-y-3.5">
         <div className="flex items-center gap-3 flex-wrap"><TopicChip post={post} /><span className="eyebrow">Featured deep dive</span></div>
-        <Tag className="text-[clamp(26px,3.2vw,40px)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+        <Tag className="text-[clamp(26px,3.2vw,40px)] break-words font-extrabold leading-[1.08] tracking-[-0.035em]">
           <span className="title-link">{post.title}</span>
         </Tag>
         <p className="text-[17px] leading-relaxed text-ink-2 line-clamp-3">{post.dek}</p>
@@ -48,7 +48,7 @@ export function StackItem({ post, as: Tag = 'h3', index }: { post: PostMeta; as?
       )}
       <div className="flex-1 min-w-0 space-y-1.5">
         <TopicChip post={post} />
-        <Tag className="text-[16.5px] font-bold leading-snug tracking-[-0.015em]">
+        <Tag className="text-[16.5px] break-words font-bold leading-snug tracking-[-0.015em]">
           <span className="title-link">{post.title}</span>
         </Tag>
         <p className="meta">{fmtDate(post.date, 'short')} · {post.readingTime} min</p>
@@ -65,7 +65,7 @@ export function TileCard({ post, as: Tag = 'h3' }: { post: PostMeta; as?: H }) {
       <Cover post={post} className="aspect-[16/10] w-full" />
       <div className="p-5 flex flex-col gap-2.5 flex-1">
         <TopicChip post={post} />
-        <Tag className="text-[19px] font-bold leading-snug tracking-[-0.02em] line-clamp-3">
+        <Tag className="text-[19px] break-words font-bold leading-snug tracking-[-0.02em] line-clamp-3">
           <span className="title-link">{post.title}</span>
         </Tag>
         <p className="text-[15px] leading-relaxed text-ink-2 line-clamp-2">{post.dek}</p>

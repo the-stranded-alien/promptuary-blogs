@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useSettings } from '../context/ThemeContext';
 import { toggleSaved, useLibrary } from '../lib/library';
+import { toast } from '../lib/toast';
 import { LANGUAGES, proseOf, speak, summarizeOnDevice, support, translateOnDevice } from '../lib/onDevice';
 import { Bookmark, Volume, Pause, Play, Sparkles, Translate, Check, Link as LinkIcon, Settings as Gear, X } from '../icons';
 
@@ -17,7 +18,7 @@ type Speech = 'idle' | 'playing' | 'paused';
 
 /** The bar under a post's hero: save, listen, summarize, translate, share. */
 export default function ReaderTools({ slug, title, md, translated, onTranslated }: Props) {
-  const { settings, openSettings } = useSettings();
+  const { settings, open } = useSettings();
   const lib = useLibrary();
   const saved = lib.saved.includes(slug);
   const s = support();
@@ -48,7 +49,7 @@ export default function ReaderTools({ slug, title, md, translated, onTranslated 
     setError(null);
     setBusy({ what, pct: 0 });
     try {
-      await job(ctl.signal, (f) => setBusy({ what: f < 1 ? 'Downloading the on-device model' : what, pct: Math.round(f * 100) }));
+      await job(ctl.signal, (f) => setBusy({ what: f < 1 ? 'Getting the AI model. This happens once' : what, pct: Math.round(f * 100) }));
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message || 'Something went wrong on this device.');
     } finally {
@@ -56,7 +57,7 @@ export default function ReaderTools({ slug, title, md, translated, onTranslated 
     }
   };
 
-  const summarize = () => run('Summarizing on your device', async (signal, progress) => {
+  const summarize = () => run('Summarising on your device', async (signal, progress) => {
     setSummary(await summarizeOnDevice(md, title, progress, signal));
   });
 
@@ -72,7 +73,7 @@ export default function ReaderTools({ slug, title, md, translated, onTranslated 
   const share = async () => {
     const url = window.location.href;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); return; } catch { /* cancelled */ } }
-    await navigator.clipboard.writeText(url);
+    try { await navigator.clipboard.writeText(url); } catch { toast("The link couldn't be copied. Copy it from the address bar."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -95,16 +96,16 @@ export default function ReaderTools({ slug, title, md, translated, onTranslated 
           </span>
         )}
         {ai && s.summarizer && (
-          <button className="tool" onClick={summarize} disabled={!md || !!busy}><Sparkles size={16} /><span>Summarize</span></button>
+          <button className="tool ai" onClick={summarize} disabled={!md || !!busy}><Sparkles size={16} /><span>Summarise</span></button>
         )}
         {ai && s.translator && (
-          <button className={`tool ${translated ? 'is-on' : ''}`} onClick={translate} disabled={!md || (!!busy && !translated)} aria-pressed={!!translated}>
+          <button className={`tool ai ${translated ? 'is-on' : ''}`} onClick={translate} disabled={!md || (!!busy && !translated)} aria-pressed={!!translated}>
             <Translate size={16} /><span>{translated ? 'Show original' : `Translate (${langLabel})`}</span>
           </button>
         )}
         <span className="flex-1" />
         <button className="tool" onClick={share} aria-live="polite">{copied ? <Check size={16} /> : <LinkIcon size={16} />}<span>{copied ? 'Copied' : 'Share'}</span></button>
-        <button className="tool tool-icon" onClick={() => openSettings('reading')} aria-label="Reading settings"><Gear size={16} /></button>
+        <button className="tool tool-icon" onClick={() => open('settings', 'reading')} aria-label="Reading settings"><Gear size={16} /></button>
       </div>
 
       {(busy || error) && (
@@ -118,13 +119,14 @@ export default function ReaderTools({ slug, title, md, translated, onTranslated 
         </div>
       )}
 
-      {summary && (
+      {ai && summary && (
         <aside className="summary-box mt-4" aria-label="On-device summary">
           <div className="flex items-center justify-between gap-3 mb-2">
-            <p className="eyebrow m-0 flex items-center gap-2"><Sparkles size={16} /> Summary · made on your device</p>
+            <p className="eyebrow ai m-0 flex items-center gap-2"><Sparkles size={16} /> Summary</p>
             <button className="icon-btn w-8 h-8" onClick={() => setSummary(null)} aria-label="Close summary"><X size={14} /></button>
           </div>
           <div className="prose-blog prose-sm"><ReactMarkdown>{summary}</ReactMarkdown></div>
+          <p className="meta m-0 mt-3">Written on your device by AI. Check it before you rely on it.</p>
         </aside>
       )}
     </div>

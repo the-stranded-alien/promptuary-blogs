@@ -14,7 +14,7 @@ blogs.promptuary.in · Technical deep dives on LLMs, agents, cloud and software 
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,29 +30,16 @@ npm run check:posts -- --links # check every cited URL answers
 npm run build                  # also validates posts
 ```
 
-## Deployment
-
-### Automatic (recommended)
-
-Push to the `main` branch — GitHub Actions will build and deploy automatically.
-
-> Enable GitHub Pages in your repo settings:
-> **Settings → Pages → Source → GitHub Actions**
-
-### Manual
+## Checks
 
 ```bash
-npm run deploy
+npm run check          # lint, types, unit tests
+npm run build          # validates posts, then builds to dist/
+npm run test:browser   # real Chrome on that build
 ```
 
-This runs `gh-pages -d dist` after building.
+## Deployment
 
-## Project structure
+Push to `main`. GitHub Actions runs every check, builds and deploys. Nothing is deployed if a check fails.
 
-```
-src/
-  components/      # Layout, Navbar, Footer, PostCard
-  context/         # ThemeContext (light/dark mode)
-  data/            # posts.ts — all blog content lives here
-  pages/           # Home, Blog, Post, About, NotFound
-```
+See `CLAUDE.md` for how the code is laid out.

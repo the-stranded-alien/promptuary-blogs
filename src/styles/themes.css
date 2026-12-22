@@ -96,6 +96,7 @@
   --amb-1: #0EA5E9; --amb-2: #2DD4BF; --amb-3: #6366F1; --amb-4: #0369A1;
   --ip-pop: #FB7185;
 }
+[data-theme="nord"] :is(.f-violet, .f-magenta, .f-coral, .f-teal, .f-amber) { --c-ink: color-mix(in srgb, var(--c) 45%, #ECEFF4); }
 [data-theme="nord"] {
   --bg-app: #242933; --surface: #2E3440; --surface-2: #313744; --surface-3: #3B4252;
   --bg-header: rgba(46, 52, 64, .82);

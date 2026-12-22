@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { TOPICS, postsInTopic, posts } from '../data/posts';
 import { TopicIcon } from '../components/Cover';
 import { Avatar } from '../components/ui';
+import { useTitle } from '../lib/title';
 import { ArrowRight, Github, Globe, Linkedin } from '../icons';
 
 const SOCIAL = [
@@ -11,7 +12,8 @@ const SOCIAL = [
 ];
 
 export default function About() {
-  const sources = posts.reduce((n, p) => n + p.sources.length, 0);
+  useTitle('About');
+  const sources = posts.reduce((n, p) => n + p.sourceCount, 0);
   return (
     <div>
       <header className="aurora border-b border-line">

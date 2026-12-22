@@ -61,15 +61,18 @@ export function chunks(text: string, max = 3500) {
   return out;
 }
 
+/** Some browsers never answer. After four seconds that counts as no. */
+const ready = (ask: Promise<Availability>) => Promise.race([ask, new Promise<Availability>((r) => setTimeout(() => r('unavailable'), 4000))]);
+
 type Progress = (fraction: number) => void;
 const monitor = (onProgress?: Progress) => (m: Monitor) =>
   m.addEventListener('downloadprogress', (e) => onProgress?.(e.loaded ?? 0));
 
 export async function summarizeOnDevice(md: string, title: string, onProgress?: Progress, signal?: AbortSignal) {
   const api = g.Summarizer;
-  if (!api) throw new Error('This browser has no built-in summarizer.');
+  if (!api) throw new Error("This browser can't summarise on your device.");
   const opts = { type: 'key-points', format: 'markdown', length: 'medium', expectedInputLanguages: ['en'], outputLanguage: 'en' };
-  if ((await api.availability(opts)) === 'unavailable') throw new Error('The built-in summarizer is not available on this device.');
+  if ((await ready(api.availability(opts))) === 'unavailable') throw new Error("Summaries aren't available on this device.");
   const s = await api.create({ ...opts, sharedContext: `A technical blog post titled "${title}".`, monitor: monitor(onProgress), signal });
   try {
     const parts = chunks(proseOf(md), 9000);
@@ -81,9 +84,9 @@ export async function summarizeOnDevice(md: string, title: string, onProgress?: 
 
 export async function translateOnDevice(md: string, target: string, onProgress?: Progress, signal?: AbortSignal, onChunk?: (done: string) => void) {
   const api = g.Translator;
-  if (!api) throw new Error('This browser has no built-in translator.');
+  if (!api) throw new Error("This browser can't translate on your device.");
   const pair = { sourceLanguage: 'en', targetLanguage: target };
-  if ((await api.availability(pair)) === 'unavailable') throw new Error('Translation to this language is not available on this device.');
+  if ((await ready(api.availability(pair))) === 'unavailable') throw new Error("Translating into this language isn't available on this device.");
   const t = await api.create({ ...pair, monitor: monitor(onProgress), signal });
   try {
     // Keep code blocks as they are; translate the prose between them.

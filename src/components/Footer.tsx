@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TOPICS } from '../data/posts';
-import { Github, Globe, Linkedin, Rss } from '../icons';
+import { Github, Globe, Linkedin, Lock, Rss } from '../icons';
 
 const ELSEWHERE = [
   { href: 'https://portfolio.guptasahil.in', label: 'Portfolio', icon: <Globe size={16} /> },
@@ -9,10 +9,11 @@ const ELSEWHERE = [
 ];
 
 const FAMILY = [
-  { href: 'https://promptuary.in', label: 'Promptuary', c: 'var(--pr-violet)' },
-  { href: 'https://facet.promptuary.in', label: 'Facet', c: 'var(--pr-amber)' },
+  { href: 'https://news.promptuary.in', label: 'Newsletter', c: 'var(--pr-amber)' },
   { href: 'https://markdown.promptuary.in', label: 'Markdown', c: 'var(--pr-violet)' },
   { href: 'https://draw.promptuary.in', label: 'Draw', c: 'var(--pr-magenta)' },
+  { href: 'https://pdf.promptuary.in', label: 'PDF', c: 'var(--pr-teal)' },
+  { href: 'https://promptuary.in', label: 'More Promptuary apps', c: 'var(--pr-violet)' },
 ];
 
 const linkCls = 'inline-flex items-center gap-2 text-[14.5px] text-ink-2 no-underline hover:text-ink-1 hover:underline underline-offset-4';
@@ -26,7 +27,7 @@ export default function Footer() {
           <div className="max-w-sm space-y-4">
             <div className="flex items-center gap-2.5">
               <img src="/favicon.svg" width={30} height={30} alt="" />
-              <span className="text-lg tracking-[-0.03em]"><b className="font-bold">Promptuary</b> <span className="font-medium text-ink-3">Blog</span></span>
+              <span className="text-lg tracking-[-0.03em]"><b className="font-bold">Promptuary</b> <span className="font-medium text-[var(--accent-ink)]">Blog</span></span>
             </div>
             <p className="text-ink-2 leading-relaxed">Technical deep dives on LLMs, agents, cloud and software engineering, with code you can run and every source linked.</p>
             <a href="/rss.xml" className="btn btn-sm"><Rss size={16} /> RSS feed</a>
@@ -52,7 +53,7 @@ export default function Footer() {
         </div>
         <div className="pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 meta">
           <p>© {new Date().getFullYear()} Sahil Gupta. Posts link their sources; quotes belong to their authors.</p>
-          <p>Part of <a href="https://promptuary.in" target="_blank" rel="noopener" className="font-semibold text-ink-1">Promptuary<span className="sr-only"> (opens in a new tab)</span></a></p>
+          <p className="flex items-center gap-1.5"><Lock size={14} /> Your list and settings stay in this browser. Nothing is uploaded.</p>
         </div>
       </div>
     </footer>

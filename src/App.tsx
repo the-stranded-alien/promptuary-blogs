@@ -10,6 +10,17 @@ import About from './pages/About';
 import Saved from './pages/Saved';
 import NotFound from './pages/NotFound';
 
+/** Shown when a page can't start, most often because the blog was updated since it was opened. */
+function PageError() {
+  return (
+    <main className="shell py-28 text-center space-y-4">
+      <h1 className="text-[32px] font-extrabold">This page didn't load</h1>
+      <p className="text-ink-2">The blog may have been updated since you opened it, or you may be offline. Your saved posts are safe.</p>
+      <button type="button" className="btn btn-primary" onClick={() => location.reload()}>Reload</button>
+    </main>
+  );
+}
+
 /** Old /blog?category=… links land on the archive. */
 function OldBlog() {
   const { search } = useLocation();
@@ -20,6 +31,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
+    errorElement: <PageError />,
     children: [
       { index: true, element: <Home /> },
       { path: 'latest', element: <Archive /> },

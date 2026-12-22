@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams, Navigate } from 'react-router-dom';
-import { posts, TOPICS, TOPIC_BY_ID, groupByWeek, weekLabel, type TopicId } from '../data/posts';
+import { posts, searchPosts, TOPICS, TOPIC_BY_ID, groupByWeek, weekLabel, type TopicId } from '../data/posts';
 import { RowItem } from '../components/PostCard';
 import { TopicIcon } from '../components/Cover';
+import { useTitle } from '../lib/title';
 import { Search, X } from '../icons';
 
 const PAGE = 40;
@@ -18,16 +19,13 @@ export default function Archive() {
   const q = params.get('q') ?? '';
 
   const filtered = useMemo(() => {
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return posts.filter((p) =>
-      (!topic || p.topic === topic) &&
-      (!tag || p.tags.includes(tag)) &&
-      terms.every((t) => `${p.title} ${p.dek} ${p.tags.join(' ')}`.toLowerCase().includes(t)),
-    );
+    const found = new Set(searchPosts(q));
+    return posts.filter((p) => (!topic || p.topic === topic) && (!tag || p.tags.includes(tag)) && found.has(p));
   }, [topic, tag, q]);
+  useTitle(fixedTopic ? TOPIC_BY_ID[fixedTopic]?.label : 'Latest');
 
   if (fixedTopic && !TOPIC_BY_ID[fixedTopic]) return <Navigate to="/latest" replace />;
-  const t = topic ? TOPIC_BY_ID[topic] : null;
+  const t = topic ? TOPIC_BY_ID[topic] ?? null : null;
   const weeks = groupByWeek(filtered.slice(0, limit));
 
   const set = (k: string, v: string | null) => {
@@ -52,7 +50,7 @@ export default function Archive() {
               </h1>
             </div>
           </div>
-          <p className="text-lg text-ink-2 max-w-[60ch]">{fixedTopic && t ? t.blurb : 'Grouped by week, so you can see what each week was about.'} <span className="text-ink-3">{filtered.length} posts.</span></p>
+          <p className="text-lg text-ink-2 max-w-[60ch]">{fixedTopic && t ? t.blurb : 'Grouped by week, so you can see what each week was about.'} <span className="text-ink-3">{filtered.length === 1 ? '1 post.' : `${filtered.length} posts.`}</span></p>
 
           <div className="flex flex-col md:flex-row gap-3 md:items-center pt-2">
             <div className="relative md:w-[320px]">

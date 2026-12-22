@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
 import { getPost, fmtDate, type PostMeta } from '../data/posts';
 import { RowItem } from '../components/PostCard';
 import { useLibrary, toggleSaved } from '../lib/library';
+import { localDay } from '../lib/platform';
+import { useTitle } from '../lib/title';
 import { Bookmark, History, Lock } from '../icons';
 
 export default function Saved() {
@@ -10,7 +11,7 @@ export default function Saved() {
   const saved = lib.saved.map(getPost).filter(Boolean) as PostMeta[];
   const history = lib.history.map((h) => ({ h, p: getPost(h.slug) })).filter((x) => x.p) as { h: { slug: string; progress: number; at: number }; p: PostMeta }[];
 
-  useEffect(() => { document.title = 'Saved · Promptuary Blog'; return () => { document.title = 'Promptuary Blog'; }; }, []);
+  useTitle('Saved posts');
 
   return (
     <div className="pb-10">
@@ -35,7 +36,7 @@ export default function Saved() {
               {saved.map((p) => (
                 <li key={p.slug} className="pb-5">
                   <RowItem post={p} />
-                  <button className="btn btn-sm -mt-2" onClick={() => toggleSaved(p.slug)} aria-label={`Remove ${p.title} from saved`}>Remove</button>
+                  <button className="btn btn-sm -mt-2" onClick={() => toggleSaved(p.slug)} aria-label={`Remove ${p.title} from your saved posts`}>Remove</button>
                 </li>
               ))}
             </ul>
@@ -49,7 +50,7 @@ export default function Saved() {
                 <li key={p.slug}>
                   <Link to={`/blog/${p.slug}`} className="card lift block p-4 no-underline text-ink-1">
                     <span className="block font-bold leading-snug">{p.title}</span>
-                    <span className="meta block mt-1">{fmtDate(new Date(h.at).toISOString().slice(0, 10), 'short')} · {h.progress >= 95 ? 'Finished' : `${h.progress}% read`}</span>
+                    <span className="meta block mt-1">{fmtDate(localDay(h.at), 'short')} · {h.progress >= 95 ? 'Finished' : `${h.progress}% read`}</span>
                     <span className="progress mt-2.5" aria-hidden="true"><span style={{ width: `${Math.max(4, h.progress)}%` }} /></span>
                   </Link>
                 </li>

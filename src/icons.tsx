@@ -53,13 +53,19 @@ import {
   Refresh as ParkRefresh,
   TextStyle as ParkText,
   Contrast as ParkContrast,
-  DeleteOne as ParkDelete,
   Download as ParkDownload,
   Bookmark as ParkBookmark,
   Lock as ParkLock,
   AutoWidth as ParkWidth,
   Eyes as ParkEye,
   Computer as ParkDevice,
+  Help as ParkHelp,
+  Info as ParkInfo,
+  HardDisk as ParkStorage,
+  DownloadComputer as ParkApp,
+  Upload as ParkUpload,
+  Tag as ParkTag,
+  Delete as ParkTrash,
 } from '@icon-park/react';
 
 const SLOTS = ['#0a0b01', '#0a0b02', '#0a0b03', '#0a0b04']; // outer stroke, outer fill, inner stroke, inner fill
@@ -76,6 +82,7 @@ export interface IconProps {
 }
 
 // IconPark's own prop types are loose; this keeps the wrapper typed at the edges.
+export type Icon = ComponentType<IconProps>;
 type ParkComponent = ComponentType<Record<string, unknown>>;
 
 function make(ParkIcon: unknown, name: string) {
@@ -140,10 +147,16 @@ export const History = make(ParkHistory, 'History');
 export const Refresh = make(ParkRefresh, 'Refresh');
 export const TextStyle = make(ParkText, 'TextStyle');
 export const Contrast = make(ParkContrast, 'Contrast');
-export const Trash = make(ParkDelete, 'Trash');
+export const Trash = make(ParkTrash, 'Trash');
 export const Download = make(ParkDownload, 'Download');
 export const Bookmark = make(ParkBookmark, 'Bookmark');
 export const Lock = make(ParkLock, 'Lock');
 export const Width = make(ParkWidth, 'Width');
 export const Eye = make(ParkEye, 'Eye');
 export const Device = make(ParkDevice, 'Device');
+export const Help = make(ParkHelp, 'Help');
+export const Info = make(ParkInfo, 'Info');
+export const Storage = make(ParkStorage, 'Storage');
+export const App = make(ParkApp, 'App');
+export const Upload = make(ParkUpload, 'Upload');
+export const Tag = make(ParkTag, 'Tag');

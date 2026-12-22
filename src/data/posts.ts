@@ -1,4 +1,5 @@
 import index from 'virtual:posts';
+import { fold, wordsOf } from '../lib/platform';
 
 export type TopicId = 'ai-models' | 'agents' | 'cloud' | 'engineering' | 'security' | 'essays';
 export type Facet = 'violet' | 'magenta' | 'coral' | 'amber' | 'teal' | 'ink';
@@ -15,12 +16,13 @@ export interface PostMeta {
   tags: string[];
   featured: boolean;
   status: 'published' | 'draft';
-  takeaways: string[];
-  sources: SourceLink[];
-  further: SourceLink[];
+  sourceCount: number;
   words: number;
   readingTime: number;
 }
+
+/** Only the post page needs these, so they load with it. */
+export interface PostDetails { takeaways: string[]; sources: SourceLink[]; further: SourceLink[] }
 
 export interface Topic {
   id: TopicId;
@@ -50,6 +52,21 @@ export function getPost(slug: string) {
 
 export function postsInTopic(topic: TopicId) {
   return posts.filter((p) => p.topic === topic);
+}
+
+/** Posts with every word in the title, summary, tags or topic. Title matches come first. */
+export function searchPosts(query: string, list = posts) {
+  const words = wordsOf(query);
+  if (!words.length) return list;
+  return list
+    .map((p) => {
+      const title = fold(p.title);
+      const all = `${title} ${fold(`${p.dek} ${p.tags.join(' ')} ${TOPIC_BY_ID[p.topic].label}`)}`;
+      return { p, hit: words.every((w) => all.includes(w)), inTitle: words.filter((w) => title.includes(w)).length };
+    })
+    .filter((x) => x.hit)
+    .sort((a, b) => b.inTitle - a.inTitle)
+    .map((x) => x.p);
 }
 
 /* ── Bodies load on demand, one chunk per post ─────────────────── */
