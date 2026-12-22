@@ -66,7 +66,7 @@ Microsoft adds an inventory angle: regularly export the FQDNs of your cloud reso
 
 ### Provider features
 
-- **Domain verification.** Azure App Service supports an `asuid.<subdomain>` **TXT record** with your verification ID. With it in place, **no other subscription can validate** your custom domain, so even if someone recreates the app name, they can't serve traffic for your domain. GitHub Pages lets you **verify** a domain for your account or organization, which stops others from using subdomains of it with Pages.
+- **Domain verification.** Azure App Service supports an `asuid.<subdomain>` **TXT record** with your verification ID. With it in place, **no other subscription can validate** your custom domain, so even if someone recreates the app name, they can't serve traffic for your domain. GitHub Pages lets you **verify** a domain for your account or organization, after which only your repositories can publish Pages sites on that domain and its **immediate** subdomains.
 - **Alias records.** Azure DNS alias records tie a DNS record to the **lifecycle of the resource**. Delete the resource and the record becomes empty instead of dangling. Coverage is limited (Front Door, Traffic Manager, CDN endpoints, public IPs), so use them where available.
 - **Avoid wildcard DNS.** GitHub warns that wildcards like `*.example.com` put you at **immediate risk** of takeover even with verification: verifying `example.com` protects `a.example.com`, but `b.a.example.com` can still be claimed under the wildcard.
 - **Detection.** Some platforms alert on dangling records. Microsoft Defender for App Service, for example, flags an App Service site that was removed while its custom domain still points at it.
