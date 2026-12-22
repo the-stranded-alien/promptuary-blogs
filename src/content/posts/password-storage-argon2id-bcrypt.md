@@ -36,7 +36,7 @@ NIST SP 800-63B puts it as a requirement: passwords **shall be salted and hashed
 
 Raising **CPU** cost alone favors attackers with specialized hardware (GPUs, ASICs), which compute cheaply in parallel. **Memory-hard** functions also require a lot of **RAM** per guess. Memory is expensive to parallelize, which narrows the attacker's advantage.
 
-**Argon2**, winner of the Password Hashing Competition and standardized in **RFC 9106** (2021), has three variants. **Argon2id** is the one implementations must support and the one to use: it combines resistance to side-channel attacks with resistance to GPU cracking.
+**Argon2**, standardized in **RFC 9106** (2021), has three variants. **Argon2id** is the primary one, which every implementation must support. It runs as data-independent Argon2i for the first half of the first pass and as data-dependent Argon2d for the rest, giving both side-channel protection and resistance to time-memory trade-off attacks.
 
 Its parameters:
 
