@@ -1,0 +1,46 @@
+name: macOS widget
+
+on:
+  push:
+    paths: ['macos-widget/**', '.github/workflows/macos-widget.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and install with the Command Line Tools only
+        run: |
+          if [ -d /Library/Developer/CommandLineTools ]; then sudo xcode-select -s /Library/Developer/CommandLineTools; fi
+          xcode-select -p; sw_vers
+          macos-widget/build.sh --install
+      - name: macOS knows the widget
+        run: |
+          for i in $(seq 20); do
+            pluginkit -m -v -p com.apple.widgetkit-extension | grep in.promptuary.widget.launcher && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: A link opens the website and the app quits
+        run: |
+          pkill -x Promptuary || true
+          sleep 2
+          open 'promptuary-widget://open/draw'
+          sleep 8
+          log show --last 1m --style compact --predicate 'process == "Promptuary"' | grep 'Opening https://draw.promptuary.in/'
+          ! pgrep -x Promptuary
+      - name: Draw the layouts
+        run: |
+          cd macos-widget && mkdir previews
+          swiftc -swift-version 5 -target "$(uname -m)-apple-macos14.0" Sources/Shared/*.swift Sources/Preview/main.swift -o /Applications/Promptuary.app/Contents/MacOS/preview
+          /Applications/Promptuary.app/Contents/MacOS/preview "$PWD/previews"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previews
+          path: macos-widget/previews
