@@ -34,10 +34,6 @@ sources:
   - title: "Web Almanac 2024: HTTP"
     publisher: HTTP Archive
     url: https://almanac.httparchive.org/en/2024/http
-further:
-  - title: "The QUIC Transport Protocol: Design and Internet-Scale Deployment (full paper, PDF)"
-    publisher: Google (Langley et al.), copy hosted by Northwestern University
-    url: https://networks.cs.northwestern.edu/CS497-s22/papers/sigcomm17-quic.pdf
 ---
 
 HTTP/2 fixed head-of-line blocking at the HTTP layer and left it in place underneath. All of its streams share one TCP byte stream, so a single lost packet stalls every response on the connection until it is retransmitted. QUIC, standardised as RFC 9000, is the transport redesigned around that problem, and HTTP/3 (RFC 9114) is HTTP mapped onto it. If you run a CDN, a load balancer or a mobile API, you will meet it as an `h3` entry in a browser's network panel, and as a UDP port you now have to open.

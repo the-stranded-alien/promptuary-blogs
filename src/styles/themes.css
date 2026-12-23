@@ -34,6 +34,7 @@
   --shadow-lg: 0 18px 44px -12px rgba(60, 40, 10, .22);
 }
 [data-theme="sepia"] .f-amber { --c-ink: #7A4A00; }
+[data-theme="solarized"] :is(.f-coral, .f-teal) { --c-ink: color-mix(in srgb, var(--c) 55%, #073642); }
 
 [data-theme="forest"] {
   --bg-app: #E3ECE2; --surface: #F7FAF6; --surface-2: #F2F7F1; --surface-3: #E6EFE4;
