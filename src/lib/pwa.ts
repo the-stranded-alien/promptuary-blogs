@@ -4,11 +4,14 @@ import { SETTINGS_KEY, VERSION_KEY } from './keys';
 import { APP_VERSION } from './releases';
 import { toast } from './toast';
 
+/** A file of the app that couldn't be fetched, as Chrome, Firefox and Safari put it. */
+export const isMissingCode = (error: unknown) => error instanceof Error && /dynamically imported module|Importing a module script failed|Unable to preload CSS/i.test(error.message);
+
 const updated = () => toast('The blog was updated.', { label: 'Reload', run: () => location.reload() }, true);
 
 export function startWorker() {
-  // A page opened before a deploy can ask for a file that is gone
-  window.addEventListener('vite:preloadError', () => { if (navigator.onLine) updated(); });
+  // A page opened before a deploy can ask for a file that is gone. An error inside a file that did load is something else
+  window.addEventListener('vite:preloadError', (e) => { if (navigator.onLine && isMissingCode((e as Event & { payload?: unknown }).payload)) updated(); });
   if (!('serviceWorker' in navigator)) return;
   if (!import.meta.env.PROD) {
     // A worker left on this port by a production build would serve old files

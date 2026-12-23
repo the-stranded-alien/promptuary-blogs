@@ -2,6 +2,10 @@
 
 Readers see the short version of this in Settings → Versions (`src/lib/releases.ts`).
 
+## 2.2.1 (2026-12-23)
+
+- Fixed: “The blog was updated” could appear after an error that had nothing to do with an update.
+
 ## 2.2.0 (2026-12-23)
 
 - **Offline and installable**: the newest 12 posts, and any that were opened or saved, open without a connection.

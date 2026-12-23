@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; title: string; notes: 
 
 export const RELEASES: Release[] = [
   {
+    version: '2.2.1',
+    date: '2026-12-23',
+    title: 'A small fix',
+    notes: ['“The blog was updated” appears only when there is a new version, not after another kind of error.'],
+  },
+  {
     version: '2.2.0',
     date: '2026-12-23',
     title: 'Works offline, and a backup for your reading list',
