@@ -29,9 +29,9 @@ struct LauncherView: View {
 
     @ViewBuilder private var grid: some View {
         switch family {
-        case .systemMedium: AppGrid(columns: 7, iconSize: 38, showsNames: false)
-        case .systemExtraLarge: AppGrid(columns: 7, iconSize: 72)
-        default: AppGrid(columns: 4, iconSize: 50)
+        case .systemMedium: AppGrid.medium.padding(8)
+        case .systemExtraLarge: AppGrid.extraLarge.padding(16)
+        default: AppGrid.large.padding(16)
         }
     }
 }
@@ -45,6 +45,7 @@ struct PromptuaryWidget: Widget {
         .configurationDisplayName("Promptuary")
         .description("Open any Promptuary app in your browser.")
         // No small size: macOS gives a small widget a single link, not one per icon.
+        .contentMarginsDisabled()
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }

@@ -2,11 +2,12 @@ import AppKit
 import SwiftUI
 import WidgetKit
 
-/// Every app as an icon that links to its website.
+/// Every app as an icon with its name, linking to its website.
 struct AppGrid: View {
     let columns: Int
     let iconSize: CGFloat
-    var showsNames = true
+    var nameSize: CGFloat = 11
+    var nameLines = 1
 
     private var rows: [[PromptuaryApp]] {
         let all = PromptuaryApp.all
@@ -33,16 +34,15 @@ struct AppGrid: View {
 
     private func tile(_ app: PromptuaryApp) -> some View {
         Link(destination: app.link) {
-            VStack(spacing: 4) {
+            VStack(spacing: nameLines > 1 ? 2 : 4) {
                 AppIcon(id: app.id)
                     .frame(width: iconSize, height: iconSize)
-                if showsNames {
-                    Text(app.name)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
+                Text(app.name)
+                    .font(.system(size: nameSize, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(nameLines, reservesSpace: true)
+                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -50,6 +50,13 @@ struct AppGrid: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Open \(app.name)")
     }
+}
+
+extension AppGrid {
+    /// Medium is short on width, so names are smaller and "AI Frameworks" takes two lines.
+    static let medium = AppGrid(columns: 7, iconSize: 36, nameSize: 9, nameLines: 2)
+    static let large = AppGrid(columns: 4, iconSize: 50)
+    static let extraLarge = AppGrid(columns: 7, iconSize: 72)
 }
 
 private struct AppIcon: View {

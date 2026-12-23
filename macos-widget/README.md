@@ -1,6 +1,6 @@
 # Promptuary widget for macOS
 
-A desktop and Notification Center widget with an icon for each Promptuary app. A click opens that website in the default browser. macOS 14 or later, Mac only.
+A desktop and Notification Center widget with a named icon for each Promptuary app. A click opens that website in the default browser. macOS 14 or later, Mac only.
 
 ## Install
 
@@ -12,8 +12,7 @@ Needs Apple's Command Line Tools (`xcode-select --install`), not Xcode.
 
 Then right-click the desktop, choose **Edit Widgets**, search for **Promptuary** and drag a size out:
 
-- **Medium**: all icons, no names
-- **Large** and **Extra Large**: all icons with names
+Every size (Medium, Large, Extra Large) shows all the icons with their names.
 
 Keep Promptuary.app in Applications: the widget lives inside it. To uninstall, delete the app.
 
@@ -23,7 +22,7 @@ Keep Promptuary.app in Applications: the widget lives inside it. To uninstall, d
 2. Put its icon at `Resources/icons/<id>.png` (256 × 256, transparent).
 3. Run `./build.sh --install` again.
 
-The layouts have room for 14 icons in Medium and Extra Large, and 16 in Large. Beyond that, change the columns in `Sources/Widget/PromptuaryWidget.swift`.
+The layouts have room for 14 icons in Medium and Extra Large, and 16 in Large. Beyond that, change the columns at the end of `AppGrid` in `Sources/Shared/AppGrid.swift`.
 
 ## How a click works
 

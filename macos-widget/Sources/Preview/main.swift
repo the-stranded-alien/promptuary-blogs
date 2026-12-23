@@ -3,9 +3,9 @@ import SwiftUI
 
 // Draws the widget's grid at each size, so a build can be checked without a desktop.
 // Usage: preview <output folder>, run from inside the app bundle so it finds the icons.
-@MainActor func draw(_ name: String, _ size: CGSize, _ scheme: ColorScheme, _ grid: AppGrid) {
+@MainActor func draw(_ name: String, _ size: CGSize, _ scheme: ColorScheme, _ grid: AppGrid, padding: CGFloat = 16) {
     let view = grid
-        .padding(16)
+        .padding(padding)
         .frame(width: size.width, height: size.height)
         .background(scheme == .dark ? Color(white: 0.12) : .white)
         .environment(\.colorScheme, scheme)
@@ -19,8 +19,8 @@ import SwiftUI
 
 MainActor.assumeIsolated {
     for (label, scheme) in [("light", ColorScheme.light), ("dark", .dark)] {
-        draw("medium-\(label)", CGSize(width: 329, height: 155), scheme, AppGrid(columns: 7, iconSize: 38, showsNames: false))
-        draw("large-\(label)", CGSize(width: 329, height: 345), scheme, AppGrid(columns: 4, iconSize: 50))
-        draw("extra-large-\(label)", CGSize(width: 690, height: 318), scheme, AppGrid(columns: 7, iconSize: 72))
+        draw("medium-\(label)", CGSize(width: 329, height: 155), scheme, .medium, padding: 8)
+        draw("large-\(label)", CGSize(width: 329, height: 345), scheme, .large)
+        draw("extra-large-\(label)", CGSize(width: 690, height: 318), scheme, .extraLarge)
     }
 }
