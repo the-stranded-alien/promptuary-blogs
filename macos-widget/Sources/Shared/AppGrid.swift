@@ -32,17 +32,26 @@ struct AppGrid: View {
         }
     }
 
+    private func lines(of name: String) -> [String] {
+        nameLines > 1 && name.count > 10 ? name.split(separator: " ").map(String.init) : [name]
+    }
+
     private func tile(_ app: PromptuaryApp) -> some View {
         Link(destination: app.link) {
             VStack(spacing: nameLines > 1 ? 2 : 4) {
                 AppIcon(id: app.id)
                     .frame(width: iconSize, height: iconSize)
-                Text(app.name)
-                    .font(.system(size: nameSize, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(nameLines, reservesSpace: true)
-                    .minimumScaleFactor(0.8)
+                VStack(spacing: 0) {
+                    // Each line shrinks on its own: one wrapped text is cut short instead.
+                    ForEach(lines(of: app.name), id: \.self) { line in
+                        Text(line)
+                            .font(.system(size: nameSize, weight: .medium))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                }
+                .frame(height: nameSize * 1.3 * CGFloat(nameLines), alignment: .top)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -54,7 +63,7 @@ struct AppGrid: View {
 
 extension AppGrid {
     /// Medium is short on width, so names are smaller and "AI Frameworks" takes two lines.
-    static let medium = AppGrid(columns: 7, iconSize: 36, nameSize: 9, nameLines: 2)
+    static let medium = AppGrid(columns: 7, iconSize: 36, nameSize: 8.5, nameLines: 2)
     static let large = AppGrid(columns: 4, iconSize: 50)
     static let extraLarge = AppGrid(columns: 7, iconSize: 72)
 }
