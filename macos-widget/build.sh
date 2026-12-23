@@ -13,17 +13,13 @@ EXT="$APP/Contents/PlugIns/PromptuaryWidget.appex"
 rm -rf build
 mkdir -p "$APP/Contents/"{MacOS,Resources} "$EXT/Contents/"{MacOS,Resources} build/tmp/AppIcon.iconset
 
-# compile <output> <swiftc arguments...>: one binary for Apple silicon and Intel
+# compile <output> <swiftc arguments...>: only for this Mac's processor, which halves the wait
 compile() {
   local out="$1"; shift
-  local arch
-  for arch in arm64 x86_64; do
-    xcrun --sdk macosx swiftc -O -swift-version 5 -target "$arch-apple-macos14.0" "$@" -o "build/tmp/$arch"
-  done
-  lipo -create build/tmp/arm64 build/tmp/x86_64 -output "$out"
+  xcrun --sdk macosx swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos14.0" "$@" -o "$out"
 }
 
-echo "Compiling..."
+echo "Compiling (the first time can take a few minutes)..."
 compile "$APP/Contents/MacOS/Promptuary" -module-name Promptuary Sources/Shared/*.swift Sources/App/main.swift
 compile "$EXT/Contents/MacOS/PromptuaryWidget" -module-name PromptuaryWidget -parse-as-library \
   -application-extension -Xlinker -e -Xlinker _NSExtensionMain Sources/Shared/*.swift Sources/Widget/*.swift

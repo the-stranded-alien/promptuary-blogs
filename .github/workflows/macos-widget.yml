@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: macos-widget-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     # Apple silicon and Intel
@@ -16,7 +20,7 @@ jobs:
       matrix:
         os: [macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - name: Build and install with the Command Line Tools only
