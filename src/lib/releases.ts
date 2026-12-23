@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; title: string; notes: 
 
 export const RELEASES: Release[] = [
   {
+    version: '2.2.2',
+    date: '2026-12-23',
+    title: 'A picture for shared links',
+    notes: ['A link to the blog or to a post now shows a picture when you share it.'],
+  },
+  {
     version: '2.2.1',
     date: '2026-12-23',
     title: 'A small fix',

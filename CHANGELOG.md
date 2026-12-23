@@ -2,6 +2,10 @@
 
 Readers see the short version of this in Settings → Versions (`src/lib/releases.ts`).
 
+## 2.2.2 (2026-12-23)
+
+- Shared links show a picture (`share.png`, drawn by `brand/share/build.mjs` in the hub's repo).
+
 ## 2.2.1 (2026-12-23)
 
 - Fixed: “The blog was updated” could appear after an error that had nothing to do with an update.

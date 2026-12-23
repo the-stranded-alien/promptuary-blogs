@@ -52,7 +52,11 @@ function shell(html: string, o: { title: string; share?: string; desc: string; p
     `<meta property="og:title" content="${esc(o.share ?? o.title)}" />`,
     `<meta property="og:description" content="${esc(o.desc)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${SITE}/share.png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${SITE_NAME}: logo and address" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     o.date ? `<meta property="article:published_time" content="${o.date}" />` : '',
   ].filter(Boolean).join('\n    ');
   return html
