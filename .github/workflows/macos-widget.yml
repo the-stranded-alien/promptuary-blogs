@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Apple silicon and Intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -42,5 +47,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: previews
+          name: previews-${{ matrix.os }}
           path: macos-widget/previews
