@@ -10,17 +10,17 @@ takeaways:
   - "The classic triggers are a message with both Content-Length and Transfer-Encoding, an obfuscated or malformed header one hop ignores, and HTTP/2 requests whose length or header values are copied into HTTP/1.1 without validation."
   - "The durable fix is structural: use HTTP/2 on the hop to the back-end, reject ambiguous messages instead of repairing them, and close the connection when you do."
 sources:
-  - title: "RFC 9112: HTTP/1.1 (sections 6.1, 6.3, 7.1, 11.2)"
+  - title: "RFC 9112: HTTP/1.1"
     publisher: IETF / RFC Editor
     url: https://www.rfc-editor.org/rfc/rfc9112.html
-  - title: "RFC 9110: HTTP Semantics (sections 5.5 and 8.6)"
+  - title: "RFC 9110: HTTP Semantics"
     publisher: IETF / RFC Editor
     url: https://www.rfc-editor.org/rfc/rfc9110.html
-  - title: "RFC 9113: HTTP/2 (sections 8.1.1, 8.2.1, 8.2.2, 10.3)"
+  - title: "RFC 9113: HTTP/2"
     publisher: IETF / RFC Editor
     url: https://www.rfc-editor.org/rfc/rfc9113.html
   - title: "Request smuggling"
-    publisher: PortSwigger Web Security Academy
+    publisher: PortSwigger Academy
     url: https://portswigger.net/web-security/request-smuggling
   - title: "HTTP/2: The Sequel is Always Worse"
     publisher: PortSwigger Research
@@ -28,11 +28,11 @@ sources:
   - title: "HTTP/1.1 must die: the desync endgame"
     publisher: PortSwigger Research
     url: https://portswigger.net/research/http1-must-die
-  - title: "Netty: HTTP request smuggling via Content-Length in HTTP/2 conversion (CVE-2021-21295)"
+  - title: "Netty HTTP/2 Content-Length request smuggling (CVE-2021-21295)"
     publisher: GitHub Advisory Database
     url: https://github.com/advisories/GHSA-wm47-8v5p-wjpj
-  - title: "Apache httpd 2.4 vulnerabilities (CVE-2023-25690, CVE-2022-36760)"
-    publisher: Apache Software Foundation
+  - title: "Apache HTTP Server 2.4 vulnerabilities"
+    publisher: Apache HTTP Server Project
     url: https://httpd.apache.org/security/vulnerabilities_24.html
 further:
   - title: "Application Load Balancers: load balancer attributes"
@@ -141,7 +141,7 @@ The 2025 paper ["HTTP/1.1 must die"](https://portswigger.net/research/http1-must
 1. **Use HTTP/2 upstream as well.** PortSwigger's guidance is that end-to-end HTTP/2 is inherently immune to classic smuggling, because message boundaries are in frames rather than headers. Check whether your proxy supports upstream HTTP/2; the 2025 paper noted several major ones did not at that time, so verify against current documentation.
 2. **If you must downgrade, validate.** Reject newlines in header values, colons in header names, spaces in the method, any `Transfer-Encoding` on an HTTP/2 request, and a `content-length` that disagrees with the data.
 3. **Reject, don't repair, and close.** A message with both framing headers, a malformed `Transfer-Encoding`, or duplicate differing `Content-Length` values should get a 400 and a closed connection. RFC 9110 section 8.6 says a sender must not forward a `Content-Length` known to be incorrect or not matching the grammar, and warns an inconsistent value can cause request smuggling downstream.
-4. **Turn on the vendor's desync protection.** On AWS Application Load Balancers, `routing.http.desync_mitigation_mode` accepts `monitor`, `defensive` (the default) and `strictest`, and `routing.http.drop_invalid_header_fields.enabled` (default `false`) removes headers whose names are not valid. PortSwigger's 2025 article recommends `strictest` mode and dropping invalid header fields for ALBs; the trade-off is that `strictest` rejects more unusual-but-legitimate clients, so start in `monitor` and read the logs.
+4. **Turn on the vendor's desync protection.** On AWS Application Load Balancers, the `routing.http` attribute `desync_mitigation_mode` accepts `monitor`, `defensive` (the default) and `strictest`, and the attribute `drop_invalid_header_fields` (default `false`) removes headers whose names are not valid. PortSwigger's 2025 article recommends `strictest` mode and dropping invalid header fields for ALBs; the trade-off is that `strictest` rejects more unusual-but-legitimate clients, so start in `monitor` and read the logs.
 5. **Patch and pick boring servers.** Keep proxies and HTTP libraries current (the Netty and Apache issues above were fixed in library releases), and prefer widely reviewed servers over niche ones.
 6. **Reduce the blast radius.** Disabling upstream connection reuse limits some attacks at a performance cost, but the Academy notes it does not stop request tunnelling. Discard a connection after any server-level exception rather than reusing it, and do not let bodies ride on methods that never need them (GET, HEAD, OPTIONS), as the 2025 article suggests.
 7. **Do not treat a WAF as the fix.** The same article says so explicitly; a WAF is another parser with its own opinions.
